@@ -1,304 +1,115 @@
 # SupportAI
 
-AI-powered customer support management platform that combines ticket management, role-based access control, semantic search, RAG-based knowledge retrieval, and AI-assisted support workflows.
+AI-powered customer support and ticket management for small support teams: a shared inbox,
+a knowledge base the AI answers from (with citations), and AI help for agents that is measured,
+not assumed.
 
-## Overview
+> **Status: v2 rewrite in progress (branch `v2`).** Milestone **M1 Foundation** is complete:
+> multi-tenant workspaces, secure authentication, team invitations, roles, audit log, and the app
+> shell. Tickets, the knowledge base and AI features arrive in M2 to M4 (see the
+> [roadmap](docs/architecture/README.md#implementation-roadmap)). The original v1 (NestJS +
+> separate Python AI service) is on the `master` branch.
 
-SupportAI is a full-stack customer support platform designed to help support teams manage customer tickets and use AI-assisted workflows to improve support operations.
+## What works today (M1)
 
-The platform consists of a Next.js frontend, NestJS backend, PostgreSQL database, and a dedicated Python FastAPI AI service.
+- **Workspaces (multi-tenant).** Anyone can create a workspace and becomes its owner. Every
+  tenant table is isolated twice: by `org_id` in every query and by PostgreSQL row-level security,
+  so a missed filter still cannot leak another workspace's data. Tests prove it.
+- **Authentication.** Argon2id password hashing, 15-minute access tokens kept in memory,
+  rotating refresh tokens in an HttpOnly SameSite=Strict cookie with reuse (theft) detection,
+  password reset by email, change password (signs out other sessions), rate-limited sign-in.
+- **Team.** Invite teammates by email as Admin or Agent, accept as a new or existing user,
+  switch between workspaces, change roles, disable access (revokes sessions at once),
+  set availability for ticket routing.
+- **Audit log.** Sign-ins, invitations, role and settings changes, with filters and paging.
+  The database role the app uses cannot edit or delete audit entries.
+- **App.** Responsive UI with light and dark themes; every screen uses live API data.
 
 ## Architecture
 
-```text
-Next.js + React + TypeScript
-            |
-         REST API
-            |
-      NestJS + Prisma
-            |
-   PostgreSQL + pgvector
-            |
-      Python FastAPI
-            |
-     AI + RAG + Embeddings
+```
+Browser ── Next.js 16 (UI, /api proxy) ── FastAPI (API) ── PostgreSQL 18 (+ RLS, pgvector)
+                                              │
+                                              └── Redis ── Taskiq worker (emails, later AI jobs)
 ```
 
-## Key Features
+A single Python backend (modular monolith: API + background worker) replaces v1's two services.
+Full design: [docs/architecture](docs/architecture/README.md), including the
+[v1 audit](docs/architecture/00-v1-audit.md) and [decision records](docs/architecture/decisions.md).
 
-- User registration and authentication
-- JWT-based authentication
-- Role-based access control
-- Admin, Agent, and Customer roles
-- Customer ticket creation and management
-- Ticket status and priority management
-- Ownership-based ticket access control
-- Input validation and error handling
-- AI ticket classification
-- Sentiment analysis
-- Ticket summarization
-- AI-assisted response generation
-- Knowledge base management
-- Semantic search
-- RAG-based knowledge retrieval
-- Sentence Transformer embeddings
-- PostgreSQL with pgvector
-- Audit logging
-- Swagger/OpenAPI API documentation
+| Layer | Technology |
+|---|---|
+| Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui (Base UI), TanStack Query, react-hook-form + zod, typed client generated from OpenAPI |
+| Backend | Python 3.13, FastAPI, Pydantic 2, SQLAlchemy 2.1 (async), Alembic, Taskiq, structlog |
+| Data | PostgreSQL 18 with row-level security and pgvector, Redis |
+| Quality | pytest (unit + integration against real Postgres), ruff, pyright, ESLint, GitHub Actions |
+| Planned (M3–M4) | Anthropic Claude for triage, summaries, grounded replies and the chatbot; local embeddings with hybrid search and reranking |
 
-## AI & RAG
+## Running it
 
-SupportAI uses a dedicated Python FastAPI service for AI-related operations.
+### Option A: Docker (recommended)
 
-The knowledge retrieval workflow includes:
-
-1. Knowledge documents
-2. Document chunking
-3. Sentence Transformer embeddings
-4. PostgreSQL + pgvector storage
-5. Semantic similarity search
-6. Relevant knowledge retrieval
-7. Knowledge-supported response generation
-
-The embedding model used for semantic search is:
-
-`all-MiniLM-L6-v2`
-
-The model generates 384-dimensional embeddings.
-
-## Technology Stack
-
-### Frontend
-
-- Next.js
-- React
-- TypeScript
-- Tailwind CSS
-
-### Backend
-
-- NestJS
-- TypeScript
-- Prisma
-- REST APIs
-- JWT
-- Swagger / OpenAPI
-
-### AI Service
-
-- Python
-- FastAPI
-- Sentence Transformers
-- PyTorch
-
-### Database
-
-- PostgreSQL
-- pgvector
-
-### Development Tools
-
-- Git
-- GitHub
-- VS Code
-- Google Colab
-
-## Project Structure
-
-```text
-support-ai/
-|
-|-- frontend/
-|   |-- src/
-|   |   `-- app/
-|   |       |-- knowledge/
-|   |       |-- login/
-|   |       |-- register/
-|   |       `-- tickets/
-|   `-- public/
-|
-|-- backend/
-|   |-- src/
-|   |   |-- auth/
-|   |   |-- tickets/
-|   |   |-- messages/
-|   |   |-- knowledge/
-|   |   |-- audit/
-|   |   `-- prisma/
-|   |
-|   `-- prisma/
-|       |-- schema.prisma
-|       `-- migrations/
-|
-|-- ai-service/
-|   |-- main.py
-|   `-- embedding_test.py
-|
-|-- .gitignore
-`-- README.md
-```
-
-## Running the Project
-
-### 1. Clone the Repository
+Requires [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 
 ```bash
-git clone https://github.com/aathil-yaseen/support-ai.git
-cd support-ai
+docker compose up --build
 ```
 
-### 2. Backend Setup
+- App: http://localhost:3000 (create a workspace on the sign-up page)
+- API docs: http://localhost:3000/api/docs
+- Test inbox for reset and invitation emails: http://localhost:8025
+
+### Option B: Run locally
+
+Requires PostgreSQL 18 with pgvector, Redis, [uv](https://docs.astral.sh/uv/) and Node.js 24.
+
+```bash
+# 1. Database roles and databases (once, as a PostgreSQL superuser)
+psql -U postgres -h localhost -f infra/local/setup_local_db.sql
+
+# 2. Backend
+cd backend
+uv sync
+uv run alembic upgrade head
+uv run uvicorn supportai.main:app --reload          # API on :8000
+uv run taskiq worker supportai.worker.broker:broker supportai.worker.tasks   # emails
+
+# 3. Frontend (new terminal)
+cd frontend
+npm install
+npm run dev                                          # app on :3000
+```
+
+With the default `EMAIL_BACKEND=console`, reset and invitation links are printed in the worker's
+log. Configuration is documented in [.env.example](.env.example).
+
+## Tests and checks
 
 ```bash
 cd backend
-npm install
+uv run pytest            # unit + integration (needs the local database from step 1)
+uv run ruff check . && uv run pyright
+
+cd ../frontend
+npm run lint && npm run typecheck && npm run build
 ```
 
-Create a `.env` file inside the `backend` directory:
+The integration suite covers registration, sign-in, refresh-token rotation and reuse detection,
+password reset, invitations, role and access changes, audit logging, cross-workspace isolation
+(through the API and directly against row-level security), and a check that every API route
+requires authentication unless it is on an explicit public list. CI runs all of it on every push.
 
-```env
-DATABASE_URL=
-JWT_SECRET=
+## Project structure
+
 ```
-
-Generate the Prisma client:
-
-```bash
-npx prisma generate
+backend/     FastAPI app (src/supportai), Alembic migrations, tests
+frontend/    Next.js app (src/app), generated API types (src/lib/api)
+infra/       Local database setup
+docs/        Architecture, API design, security, roadmap
 ```
-
-Run database migrations:
-
-```bash
-npx prisma migrate dev
-```
-
-Start the backend:
-
-```bash
-npm run start:dev
-```
-
-Backend:
-
-```text
-http://localhost:4000
-```
-
-Swagger API Documentation:
-
-```text
-http://localhost:4000/api
-```
-
-### 3. AI Service Setup
-
-Open a new terminal and navigate to the AI service:
-
-```bash
-cd ai-service
-python -m venv venv
-```
-
-Activate the virtual environment and install the required Python dependencies.
-
-Start the FastAPI service:
-
-```bash
-python -m uvicorn main:app --host 127.0.0.1 --port 8000
-```
-
-AI Service:
-
-```text
-http://localhost:8000
-```
-
-FastAPI Swagger Documentation:
-
-```text
-http://localhost:8000/docs
-```
-
-### 4. Frontend Setup
-
-Open another terminal:
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Frontend:
-
-```text
-http://localhost:3000
-```
-
-## API Services
-
-| Service | Port | Purpose |
-|---|---:|---|
-| Frontend | 3000 | User interface |
-| Backend | 4000 | REST API and business logic |
-| AI Service | 8000 | AI and embedding operations |
-| PostgreSQL | 5432 | Application database |
-
-## Screenshots
-
-### Dashboard
-![SupportAI Dashboard](Screenshots/Dashboard.jpeg)
-
-### Ticket Management
-![SupportAI Tickets](Screenshots/Tickets.jpeg)
-
-### Knowledge Base
-![SupportAI Knowledge Base](Screenshots/Knowledge.jpeg)
-
-## Security
-
-Sensitive environment variables and local development files are excluded from version control.
-
-The repository does not contain production credentials or local environment secrets.
-
-Authentication and authorization are implemented using JWT and role-based access control.
-
-## Testing
-
-The application has been tested for:
-
-- Authentication
-- Role-based authorization
-- Ticket ownership protection
-- Input validation
-- Invalid ticket IDs
-- Missing authentication
-- AI service failures
-- AI classification
-- Sentiment analysis
-- Ticket summarization
-- AI response generation
-- Knowledge retrieval
-- Semantic search
-- RAG workflow
-- Audit logging
-- Error handling
-
-## Project Status
-
-Core development and functional testing are completed.
-
-Current status:
-
-- Core features implemented
-- Authentication and authorization tested
-- AI and RAG workflows tested
-- Frontend and backend integrated
-- GitHub documentation completed
 
 ## Author
 
-**Aathil Yaseen**  
-BSc (Hons) Electronics and Computer Science  
+**Aathil Yaseen**
+BSc (Hons) Electronics and Computer Science
 University of Kelaniya
