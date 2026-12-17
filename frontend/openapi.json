@@ -188,6 +188,52 @@
         "title": "Body_upload_api_v1_files_post",
         "type": "object"
       },
+      "Body_upload_api_v1_portal__org_slug__files_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "description": "Max 15 MB. Images, PDF, TXT, CSV, DOCX, XLSX.",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_api_v1_portal__org_slug__files_post",
+        "type": "object"
+      },
+      "BusinessHoursSettings": {
+        "additionalProperties": false,
+        "properties": {
+          "days": {
+            "description": "ISO weekdays, 1=Monday",
+            "items": {
+              "maximum": 7.0,
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            "maxItems": 7,
+            "title": "Days",
+            "type": "array"
+          },
+          "end": {
+            "default": "17:00",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "default": "09:00",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "title": "BusinessHoursSettings",
+        "type": "object"
+      },
       "ChangePasswordRequest": {
         "additionalProperties": false,
         "properties": {
@@ -384,6 +430,65 @@
           "body"
         ],
         "title": "CreateTicketRequest",
+        "type": "object"
+      },
+      "CsatOut": {
+        "properties": {
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "score",
+          "comment",
+          "created_at"
+        ],
+        "title": "CsatOut",
+        "type": "object"
+      },
+      "CsatRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "comment": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "score": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Score",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "score"
+        ],
+        "title": "CsatRequest",
         "type": "object"
       },
       "CustomerOut": {
@@ -730,6 +835,10 @@
             "title": "Joined At",
             "type": "string"
           },
+          "max_open_tickets": {
+            "title": "Max Open Tickets",
+            "type": "integer"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -754,6 +863,7 @@
           "role",
           "status",
           "availability",
+          "max_open_tickets",
           "joined_at"
         ],
         "title": "MemberOut",
@@ -925,6 +1035,14 @@
       },
       "OrgSettings": {
         "properties": {
+          "auto_assign": {
+            "default": true,
+            "title": "Auto Assign",
+            "type": "boolean"
+          },
+          "business_hours": {
+            "$ref": "#/components/schemas/BusinessHoursSettings"
+          },
           "timezone": {
             "default": "UTC",
             "title": "Timezone",
@@ -1046,6 +1164,33 @@
         "title": "Page[CustomerOut]",
         "type": "object"
       },
+      "Page_PortalTicketOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PortalTicketOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "Page[PortalTicketOut]",
+        "type": "object"
+      },
       "Page_TicketOut_": {
         "properties": {
           "items": {
@@ -1071,6 +1216,326 @@
           "items"
         ],
         "title": "Page[TicketOut]",
+        "type": "object"
+      },
+      "PortalCreateTicketRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "attachment_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Attachment Ids",
+            "type": "array"
+          },
+          "body": {
+            "maxLength": 20000,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          },
+          "subject": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject",
+          "body"
+        ],
+        "title": "PortalCreateTicketRequest",
+        "type": "object"
+      },
+      "PortalCustomer": {
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email"
+        ],
+        "title": "PortalCustomer",
+        "type": "object"
+      },
+      "PortalForgotRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "PortalForgotRequest",
+        "type": "object"
+      },
+      "PortalInfo": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "slug"
+        ],
+        "title": "PortalInfo",
+        "type": "object"
+      },
+      "PortalLoginRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "PortalLoginRequest",
+        "type": "object"
+      },
+      "PortalRegisterRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 128,
+            "minLength": 10,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "password"
+        ],
+        "title": "PortalRegisterRequest",
+        "type": "object"
+      },
+      "PortalReplyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "attachment_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Attachment Ids",
+            "type": "array"
+          },
+          "body": {
+            "maxLength": 20000,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "title": "PortalReplyRequest",
+        "type": "object"
+      },
+      "PortalSession": {
+        "properties": {
+          "access_token": {
+            "title": "Access Token",
+            "type": "string"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/PortalCustomer"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "organization": {
+            "$ref": "#/components/schemas/PortalInfo"
+          },
+          "token_type": {
+            "default": "bearer",
+            "title": "Token Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "access_token",
+          "expires_at",
+          "customer",
+          "organization"
+        ],
+        "title": "PortalSession",
+        "type": "object"
+      },
+      "PortalTicketOut": {
+        "description": "What a customer sees: no assignee details, tags, SLA or internal data.",
+        "properties": {
+          "can_rate": {
+            "title": "Can Rate",
+            "type": "boolean"
+          },
+          "can_reply": {
+            "title": "Can Reply",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "csat": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CsatOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "resolved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved At"
+          },
+          "status": {
+            "$ref": "#/components/schemas/TicketStatus"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "subject",
+          "status",
+          "created_at",
+          "updated_at",
+          "resolved_at",
+          "csat",
+          "can_rate",
+          "can_reply"
+        ],
+        "title": "PortalTicketOut",
+        "type": "object"
+      },
+      "PortalVerifyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "token": {
+            "maxLength": 200,
+            "minLength": 10,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "PortalVerifyRequest",
+        "type": "object"
+      },
+      "RealtimeTicket": {
+        "properties": {
+          "expires_in": {
+            "title": "Expires In",
+            "type": "integer"
+          },
+          "ticket": {
+            "title": "Ticket",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ticket",
+          "expires_in"
+        ],
+        "title": "RealtimeTicket",
         "type": "object"
       },
       "RegisterRequest": {
@@ -1191,6 +1656,116 @@
         "title": "SessionResponse",
         "type": "object"
       },
+      "SlaPolicyOut": {
+        "properties": {
+          "business_hours_only": {
+            "title": "Business Hours Only",
+            "type": "boolean"
+          },
+          "first_response_minutes": {
+            "title": "First Response Minutes",
+            "type": "integer"
+          },
+          "is_default": {
+            "title": "Is Default",
+            "type": "boolean"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/TicketPriority"
+          },
+          "resolution_minutes": {
+            "title": "Resolution Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "priority",
+          "first_response_minutes",
+          "resolution_minutes",
+          "business_hours_only",
+          "is_default"
+        ],
+        "title": "SlaPolicyOut",
+        "type": "object"
+      },
+      "SlaState": {
+        "properties": {
+          "first_response_breached_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Response Breached At"
+          },
+          "first_response_due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Response Due At"
+          },
+          "next_due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Due At"
+          },
+          "paused": {
+            "title": "Paused",
+            "type": "boolean"
+          },
+          "resolution_breached_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution Breached At"
+          },
+          "resolution_due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution Due At"
+          }
+        },
+        "required": [
+          "first_response_due_at",
+          "resolution_due_at",
+          "first_response_breached_at",
+          "resolution_breached_at",
+          "paused",
+          "next_due_at"
+        ],
+        "title": "SlaState",
+        "type": "object"
+      },
       "StaffRole": {
         "enum": [
           "OWNER",
@@ -1232,6 +1807,14 @@
             "title": "Active",
             "type": "integer"
           },
+          "at_risk": {
+            "title": "At Risk",
+            "type": "integer"
+          },
+          "breached": {
+            "title": "Breached",
+            "type": "integer"
+          },
           "mine": {
             "title": "Mine",
             "type": "integer"
@@ -1249,7 +1832,9 @@
           "mine",
           "unassigned",
           "active",
-          "waiting"
+          "waiting",
+          "at_risk",
+          "breached"
         ],
         "title": "TicketCounts",
         "type": "object"
@@ -1285,6 +1870,16 @@
             "format": "date-time",
             "title": "Created At",
             "type": "string"
+          },
+          "csat": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CsatOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "customer": {
             "$ref": "#/components/schemas/CustomerSummary"
@@ -1325,6 +1920,9 @@
             ],
             "title": "Resolved At"
           },
+          "sla": {
+            "$ref": "#/components/schemas/SlaState"
+          },
           "status": {
             "$ref": "#/components/schemas/TicketStatus"
           },
@@ -1358,6 +1956,8 @@
           "first_responded_at",
           "resolved_at",
           "closed_at",
+          "sla",
+          "csat",
           "created_at",
           "updated_at"
         ],
@@ -1472,6 +2072,19 @@
       "UpdateMemberRequest": {
         "additionalProperties": false,
         "properties": {
+          "max_open_tickets": {
+            "anyOf": [
+              {
+                "maximum": 500.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Open Tickets"
+          },
           "role": {
             "anyOf": [
               {
@@ -1499,6 +2112,27 @@
       "UpdateOrganizationRequest": {
         "additionalProperties": false,
         "properties": {
+          "auto_assign": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auto Assign"
+          },
+          "business_hours": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BusinessHoursSettings"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "name": {
             "anyOf": [
               {
@@ -1525,6 +2159,34 @@
           }
         },
         "title": "UpdateOrganizationRequest",
+        "type": "object"
+      },
+      "UpdateSlaPolicyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "business_hours_only": {
+            "default": false,
+            "title": "Business Hours Only",
+            "type": "boolean"
+          },
+          "first_response_minutes": {
+            "maximum": 129600.0,
+            "minimum": 5.0,
+            "title": "First Response Minutes",
+            "type": "integer"
+          },
+          "resolution_minutes": {
+            "maximum": 129600.0,
+            "minimum": 5.0,
+            "title": "Resolution Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "first_response_minutes",
+          "resolution_minutes"
+        ],
+        "title": "UpdateSlaPolicyRequest",
         "type": "object"
       },
       "UpdateTicketRequest": {
@@ -2486,7 +3148,7 @@
     },
     "/api/v1/files": {
       "post": {
-        "description": "Store a file and return its id, to send with a ticket message within 24 hours.",
+        "description": "Store a file and return its id, to send with a ticket message.",
         "operationId": "upload_api_v1_files_post",
         "requestBody": {
           "content": {
@@ -2894,6 +3556,1115 @@
         ]
       }
     },
+    "/api/v1/portal/{org_slug}": {
+      "get": {
+        "operationId": "portal_info_api_v1_portal__org_slug__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_slug",
+            "required": true,
+            "schema": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9-]+$",
+              "title": "Org Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Public information about a support portal",
+        "tags": [
+          "Customer portal"
+        ]
+      }
+    },
+    "/api/v1/portal/{org_slug}/auth/login": {
+      "post": {
+        "operationId": "login_api_v1_portal__org_slug__auth_login_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_slug",
+            "required": true,
+            "schema": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9-]+$",
+              "title": "Org Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalLoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalSession"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sign in to the portal",
+        "tags": [
+          "Customer portal"
+        ]
+      }
+    },
+    "/api/v1/portal/{org_slug}/auth/logout": {
+      "post": {
+        "operationId": "logout_api_v1_portal__org_slug__auth_logout_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_slug",
+            "required": true,
+            "schema": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9-]+$",
+              "title": "Org Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "supportai_portal",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Supportai Portal"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sign out of the portal",
+        "tags": [
+          "Customer portal"
+        ]
+      }
+    },
+    "/api/v1/portal/{org_slug}/auth/password/forgot": {
+      "post": {
+        "operationId": "forgot_api_v1_portal__org_slug__auth_password_forgot_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_slug",
+            "required": true,
+            "schema": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9-]+$",
+              "title": "Org Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalForgotRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Email a password reset link that returns to this portal",
+        "tags": [
+          "Customer portal"
+        ]
+      }
+    },
+    "/api/v1/portal/{org_slug}/auth/refresh": {
+      "post": {
+        "operationId": "refresh_api_v1_portal__org_slug__auth_refresh_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_slug",
+            "required": true,
+            "schema": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9-]+$",
+              "title": "Org Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "supportai_portal",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Supportai Portal"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalSession"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Renew the portal session (cookie)",
+        "tags": [
+          "Customer portal"
+        ]
+      }
+    },
+    "/api/v1/portal/{org_slug}/auth/register": {
+      "post": {
+        "operationId": "register_api_v1_portal__org_slug__auth_register_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_slug",
+            "required": true,
+            "schema": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9-]+$",
+              "title": "Org Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalRegisterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create a customer account (a confirmation email follows)",
+        "tags": [
+          "Customer portal"
+        ]
+      }
+    },
+    "/api/v1/portal/{org_slug}/auth/verify": {
+      "post": {
+        "operationId": "verify_api_v1_portal__org_slug__auth_verify_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_slug",
+            "required": true,
+            "schema": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9-]+$",
+              "title": "Org Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalVerifyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalSession"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Confirm the email address and sign in",
+        "tags": [
+          "Customer portal"
+        ]
+      }
+    },
+    "/api/v1/portal/{org_slug}/files": {
+      "post": {
+        "operationId": "upload_api_v1_portal__org_slug__files_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_slug",
+            "required": true,
+            "schema": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9-]+$",
+              "title": "Org Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_api_v1_portal__org_slug__files_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Upload an attachment",
+        "tags": [
+          "Customer portal"
+        ]
+      }
+    },
+    "/api/v1/portal/{org_slug}/files/{attachment_id}": {
+      "get": {
+        "description": "Files on public messages of your own requests, and your own unsent uploads.",
+        "operationId": "download_api_v1_portal__org_slug__files__attachment_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attachment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Attachment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_slug",
+            "required": true,
+            "schema": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9-]+$",
+              "title": "Org Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Download an attachment",
+        "tags": [
+          "Customer portal"
+        ]
+      }
+    },
+    "/api/v1/portal/{org_slug}/me": {
+      "get": {
+        "operationId": "me_api_v1_portal__org_slug__me_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_slug",
+            "required": true,
+            "schema": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9-]+$",
+              "title": "Org Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalCustomer"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The signed-in customer",
+        "tags": [
+          "Customer portal"
+        ]
+      }
+    },
+    "/api/v1/portal/{org_slug}/realtime/ticket": {
+      "post": {
+        "operationId": "realtime_ticket_api_v1_portal__org_slug__realtime_ticket_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_slug",
+            "required": true,
+            "schema": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9-]+$",
+              "title": "Org Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RealtimeTicket"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get a single-use ticket for the live-updates socket",
+        "tags": [
+          "Customer portal"
+        ]
+      }
+    },
+    "/api/v1/portal/{org_slug}/tickets": {
+      "get": {
+        "operationId": "list_my_tickets_api_v1_portal__org_slug__tickets_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_slug",
+            "required": true,
+            "schema": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9-]+$",
+              "title": "Org Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_PortalTicketOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Your requests",
+        "tags": [
+          "Customer portal"
+        ]
+      },
+      "post": {
+        "operationId": "create_my_ticket_api_v1_portal__org_slug__tickets_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_slug",
+            "required": true,
+            "schema": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9-]+$",
+              "title": "Org Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalCreateTicketRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalTicketOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Open a new request",
+        "tags": [
+          "Customer portal"
+        ]
+      }
+    },
+    "/api/v1/portal/{org_slug}/tickets/{number}": {
+      "get": {
+        "operationId": "get_my_ticket_api_v1_portal__org_slug__tickets__number__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "number",
+            "required": true,
+            "schema": {
+              "maximum": 2000000000,
+              "minimum": 1,
+              "title": "Number",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_slug",
+            "required": true,
+            "schema": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9-]+$",
+              "title": "Org Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalTicketOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "One of your requests",
+        "tags": [
+          "Customer portal"
+        ]
+      }
+    },
+    "/api/v1/portal/{org_slug}/tickets/{number}/csat": {
+      "post": {
+        "operationId": "rate_my_ticket_api_v1_portal__org_slug__tickets__number__csat_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "number",
+            "required": true,
+            "schema": {
+              "maximum": 2000000000,
+              "minimum": 1,
+              "title": "Number",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_slug",
+            "required": true,
+            "schema": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9-]+$",
+              "title": "Org Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CsatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CsatOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Rate how a resolved request was handled",
+        "tags": [
+          "Customer portal"
+        ]
+      }
+    },
+    "/api/v1/portal/{org_slug}/tickets/{number}/messages": {
+      "get": {
+        "operationId": "my_ticket_messages_api_v1_portal__org_slug__tickets__number__messages_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "number",
+            "required": true,
+            "schema": {
+              "maximum": 2000000000,
+              "minimum": 1,
+              "title": "Number",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_slug",
+            "required": true,
+            "schema": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9-]+$",
+              "title": "Org Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MessageOut"
+                  },
+                  "title": "Response My Ticket Messages Api V1 Portal  Org Slug  Tickets  Number  Messages Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The conversation (public messages only)",
+        "tags": [
+          "Customer portal"
+        ]
+      },
+      "post": {
+        "operationId": "reply_to_my_ticket_api_v1_portal__org_slug__tickets__number__messages_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "number",
+            "required": true,
+            "schema": {
+              "maximum": 2000000000,
+              "minimum": 1,
+              "title": "Number",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_slug",
+            "required": true,
+            "schema": {
+              "maxLength": 60,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9-]+$",
+              "title": "Org Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalReplyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reply (reopens a resolved request)",
+        "tags": [
+          "Customer portal"
+        ]
+      }
+    },
+    "/api/v1/realtime/ticket": {
+      "post": {
+        "operationId": "staff_ticket_api_v1_realtime_ticket_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RealtimeTicket"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get a single-use ticket to open the live-updates socket",
+        "tags": [
+          "Realtime"
+        ]
+      }
+    },
+    "/api/v1/sla-policies": {
+      "get": {
+        "operationId": "list_sla_policies_api_v1_sla_policies_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SlaPolicyOut"
+                  },
+                  "title": "Response List Sla Policies Api V1 Sla Policies Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Response and resolution targets per priority",
+        "tags": [
+          "SLA"
+        ]
+      }
+    },
+    "/api/v1/sla-policies/{priority}": {
+      "put": {
+        "description": "Applies to tickets created or re-prioritised from now on.",
+        "operationId": "set_sla_policy_api_v1_sla_policies__priority__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "priority",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/TicketPriority"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSlaPolicyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlaPolicyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set the targets for one priority",
+        "tags": [
+          "SLA"
+        ]
+      }
+    },
     "/api/v1/tickets": {
       "get": {
         "operationId": "list_tickets_api_v1_tickets_get",
@@ -3006,6 +4777,26 @@
               ],
               "description": "Words, #number or email",
               "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sla",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "at_risk",
+                    "breached"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sla"
             }
           },
           {

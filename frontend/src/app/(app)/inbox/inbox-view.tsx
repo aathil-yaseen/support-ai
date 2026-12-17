@@ -23,6 +23,7 @@ import {
   customerName,
   timeAgo,
 } from "@/lib/tickets/labels";
+import { SLA_TONE_STYLES, slaSummary, useNow } from "@/lib/tickets/sla";
 import { cn } from "@/lib/utils";
 
 import { NewTicketDialog } from "./new-ticket-dialog";
@@ -30,11 +31,14 @@ import { NewTicketDialog } from "./new-ticket-dialog";
 const VIEWS: {
   id: TicketView;
   label: string;
-  count?: "mine" | "unassigned" | "active" | "waiting";
+  count?: "mine" | "unassigned" | "active" | "waiting" | "at_risk" | "breached";
+  alert?: boolean;
 }[] = [
   { id: "mine", label: "My open", count: "mine" },
   { id: "unassigned", label: "Unassigned", count: "unassigned" },
   { id: "active", label: "All open", count: "active" },
+  { id: "at_risk", label: "SLA at risk", count: "at_risk", alert: true },
+  { id: "breached", label: "SLA missed", count: "breached", alert: true },
   { id: "waiting", label: "Waiting on customer", count: "waiting" },
   { id: "done", label: "Resolved & closed" },
   { id: "all", label: "Everything" },
@@ -99,7 +103,16 @@ export function InboxView() {
               >
                 {v.label}
                 {count !== undefined ? (
-                  <span className="text-xs tabular-nums text-muted-foreground">{count}</span>
+                  <span
+                    className={cn(
+                      "text-xs tabular-nums text-muted-foreground",
+                      v.alert &&
+                        count > 0 &&
+                        "rounded-full bg-destructive/12 px-1.5 text-destructive",
+                    )}
+                  >
+                    {count}
+                  </span>
                 ) : null}
               </button>
             );
@@ -151,6 +164,8 @@ export function InboxView() {
 }
 
 function TicketRow({ ticket: t }: { ticket: Schemas["TicketOut"] }) {
+  const now = useNow();
+  const sla = slaSummary(t, now);
   return (
     <li>
       <Link
@@ -172,6 +187,16 @@ function TicketRow({ ticket: t }: { ticket: Schemas["TicketOut"] }) {
             ))}
           </div>
         </div>
+        {sla ? (
+          <span
+            className={cn(
+              "shrink-0 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap",
+              SLA_TONE_STYLES[sla.tone],
+            )}
+          >
+            {sla.label}
+          </span>
+        ) : null}
         <span
           className={cn(
             "hidden shrink-0 rounded-full px-2 py-0.5 text-xs font-medium sm:inline",

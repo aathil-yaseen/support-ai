@@ -111,3 +111,67 @@ def decode_access_token(settings: Settings, token: str) -> AccessClaims:
         )
     except (ValueError, KeyError) as exc:
         raise unauthorized("auth.invalid_token", "Invalid access token") from exc
+
+
+# --- Customer portal tokens ----------------------------------------------------------------------
+# A separate token type: staff endpoints only accept typ="access", portal endpoints only
+# typ="portal", so a customer session can never call staff APIs (and the reverse).
+
+
+@dataclass(frozen=True, slots=True)
+class PortalClaims:
+    user_id: uuid.UUID
+    org_id: uuid.UUID
+    customer_id: uuid.UUID
+    session_id: uuid.UUID
+
+
+def create_portal_token(
+    settings: Settings,
+    *,
+    user_id: uuid.UUID,
+    org_id: uuid.UUID,
+    customer_id: uuid.UUID,
+    session_id: uuid.UUID,
+) -> tuple[str, datetime]:
+    now = datetime.now(UTC)
+    expires_at = now + timedelta(minutes=settings.access_token_ttl_minutes)
+    payload = {
+        "iss": JWT_ISSUER,
+        "typ": "portal",
+        "sub": str(user_id),
+        "org": str(org_id),
+        "cid": str(customer_id),
+        "sid": str(session_id),
+        "iat": int(now.timestamp()),
+        "exp": int(expires_at.timestamp()),
+        "jti": str(uuid7()),
+    }
+    token = jwt.encode(payload, settings.jwt_secret.get_secret_value(), algorithm=JWT_ALGORITHM)
+    return token, expires_at
+
+
+def decode_portal_token(settings: Settings, token: str) -> PortalClaims:
+    try:
+        payload = jwt.decode(
+            token,
+            settings.jwt_secret.get_secret_value(),
+            algorithms=[JWT_ALGORITHM],
+            issuer=JWT_ISSUER,
+            options={"require": ["exp", "iat", "sub", "org", "cid", "sid", "typ"]},
+        )
+    except jwt.ExpiredSignatureError as exc:
+        raise unauthorized("auth.token_expired", "Access token expired") from exc
+    except jwt.PyJWTError as exc:
+        raise unauthorized("auth.invalid_token", "Invalid access token") from exc
+    if payload.get("typ") != "portal":
+        raise unauthorized("auth.invalid_token", "Invalid access token")
+    try:
+        return PortalClaims(
+            user_id=uuid.UUID(payload["sub"]),
+            org_id=uuid.UUID(payload["org"]),
+            customer_id=uuid.UUID(payload["cid"]),
+            session_id=uuid.UUID(payload["sid"]),
+        )
+    except (ValueError, KeyError) as exc:
+        raise unauthorized("auth.invalid_token", "Invalid access token") from exc

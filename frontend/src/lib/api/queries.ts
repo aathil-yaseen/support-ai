@@ -38,19 +38,24 @@ export function useInvitations(enabled: boolean) {
 
 // --- Tickets -------------------------------------------------------------------------------------
 
-export type TicketView = "mine" | "unassigned" | "active" | "waiting" | "done" | "all";
+export type TicketView =
+  "mine" | "unassigned" | "active" | "at_risk" | "breached" | "waiting" | "done" | "all";
 
 const ACTIVE = ["OPEN", "IN_PROGRESS", "WAITING_FOR_CUSTOMER"] as const;
 
-const VIEW_FILTERS: Record<TicketView, { status?: Schemas["TicketStatus"][]; assignee?: string }> =
-  {
-    mine: { status: [...ACTIVE], assignee: "me" },
-    unassigned: { status: [...ACTIVE], assignee: "unassigned" },
-    active: { status: [...ACTIVE] },
-    waiting: { status: ["WAITING_FOR_CUSTOMER"] },
-    done: { status: ["RESOLVED", "CLOSED"] },
-    all: {},
-  };
+const VIEW_FILTERS: Record<
+  TicketView,
+  { status?: Schemas["TicketStatus"][]; assignee?: string; sla?: "at_risk" | "breached" }
+> = {
+  mine: { status: [...ACTIVE], assignee: "me" },
+  unassigned: { status: [...ACTIVE], assignee: "unassigned" },
+  active: { status: [...ACTIVE] },
+  at_risk: { sla: "at_risk" },
+  breached: { status: [...ACTIVE], sla: "breached" },
+  waiting: { status: ["WAITING_FOR_CUSTOMER"] },
+  done: { status: ["RESOLVED", "CLOSED"] },
+  all: {},
+};
 
 export function useTickets(view: TicketView, q: string) {
   const org = useOrgKey();
@@ -127,5 +132,13 @@ export function useCustomer(customerId: string | undefined) {
         }),
       ),
     enabled: !!customerId,
+  });
+}
+
+export function useSlaPolicies() {
+  const org = useOrgKey();
+  return useQuery({
+    queryKey: [org, "sla-policies"],
+    queryFn: () => call(api.GET("/api/v1/sla-policies")),
   });
 }

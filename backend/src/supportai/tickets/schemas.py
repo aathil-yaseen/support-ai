@@ -49,6 +49,22 @@ class AttachmentOut(ResponseModel):
     created_at: datetime
 
 
+class CsatOut(ResponseModel):
+    score: int
+    comment: str | None
+    created_at: datetime
+
+
+class SlaState(ResponseModel):
+    first_response_due_at: datetime | None
+    resolution_due_at: datetime | None
+    first_response_breached_at: datetime | None
+    resolution_breached_at: datetime | None
+    paused: bool
+    # The earliest target still running; None when paused, met or breached.
+    next_due_at: datetime | None
+
+
 class TicketOut(ResponseModel):
     id: uuid.UUID
     number: int
@@ -62,6 +78,8 @@ class TicketOut(ResponseModel):
     first_responded_at: datetime | None
     resolved_at: datetime | None
     closed_at: datetime | None
+    sla: SlaState
+    csat: CsatOut | None
     created_at: datetime
     updated_at: datetime
 
@@ -132,3 +150,60 @@ class CreateMessageRequest(RequestModel):
     attachment_ids: list[uuid.UUID] = Field(default_factory=list, max_length=10)
     # Optional status change in the same action ("Send and mark resolved").
     status: TicketStatus | None = None
+
+
+class SlaPolicyOut(ResponseModel):
+    priority: TicketPriority
+    first_response_minutes: int
+    resolution_minutes: int
+    business_hours_only: bool
+    is_default: bool
+
+
+Minutes = Annotated[int, Field(ge=5, le=60 * 24 * 90)]
+
+
+class UpdateSlaPolicyRequest(RequestModel):
+    first_response_minutes: Minutes
+    resolution_minutes: Minutes
+    business_hours_only: bool = False
+
+    @model_validator(mode="after")
+    def _order(self) -> UpdateSlaPolicyRequest:
+        if self.resolution_minutes < self.first_response_minutes:
+            raise ValueError("The resolution target must not be shorter than the first response")
+        return self
+
+
+# --- customer portal ---------------------------------------------------------------------------
+
+
+class PortalTicketOut(ResponseModel):
+    """What a customer sees: no assignee details, tags, SLA or internal data."""
+
+    id: uuid.UUID
+    number: int
+    subject: str
+    status: TicketStatus
+    created_at: datetime
+    updated_at: datetime
+    resolved_at: datetime | None
+    csat: CsatOut | None
+    can_rate: bool
+    can_reply: bool
+
+
+class PortalCreateTicketRequest(RequestModel):
+    subject: Subject
+    body: Body
+    attachment_ids: list[uuid.UUID] = Field(default_factory=list, max_length=10)
+
+
+class PortalReplyRequest(RequestModel):
+    body: Body
+    attachment_ids: list[uuid.UUID] = Field(default_factory=list, max_length=10)
+
+
+class CsatRequest(RequestModel):
+    score: Annotated[int, Field(ge=1, le=5)]
+    comment: Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)] | None = None

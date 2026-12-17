@@ -57,6 +57,10 @@ class Settings(BaseSettings):
 
     rate_limit_enabled: bool = True
 
+    # Tickets
+    auto_close_days: int = Field(default=7, ge=1, le=90)  # resolved -> closed after this long
+    portal_verify_ttl_hours: int = 24
+
     # Files: local disk storage (an S3-compatible backend is added for production deploys).
     file_storage_dir: str = "var/files"
     max_upload_mb: int = Field(default=15, ge=1, le=100)

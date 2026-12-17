@@ -22,7 +22,11 @@ from supportai.customers.router import router as customers_router
 from supportai.files.router import router as files_router
 from supportai.files.storage import LocalStorage
 from supportai.orgs.router import router as orgs_router
+from supportai.portal.router import router as portal_router
+from supportai.realtime.hub import Realtime
+from supportai.realtime.router import router as realtime_router
 from supportai.tickets.router import router as tickets_router
+from supportai.tickets.router import sla_router
 from supportai.worker.broker import broker
 
 API_PREFIX = "/api/v1"
@@ -41,6 +45,7 @@ def create_app(settings: Settings | None = None, *, redis_client: Redis | None =
         app.state.redis = redis
         app.state.rate_limiter = RateLimiter(redis, enabled=settings.rate_limit_enabled)
         app.state.storage = LocalStorage(settings.file_storage_dir)
+        app.state.realtime = Realtime(redis)
         if not broker.is_worker_process:
             await broker.startup()
         try:
@@ -82,6 +87,9 @@ def create_app(settings: Settings | None = None, *, redis_client: Redis | None =
     api.include_router(customers_router)
     api.include_router(tickets_router)
     api.include_router(files_router)
+    api.include_router(sla_router)
+    api.include_router(portal_router)
+    api.include_router(realtime_router)
     app.include_router(api)
 
     @app.get("/health/live", tags=["Health"], include_in_schema=False)

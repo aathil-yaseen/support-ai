@@ -25,6 +25,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -85,6 +86,9 @@ export default function MembersPage() {
                   <TableHead className="pl-6">Member</TableHead>
                   <TableHead>Role</TableHead>
                   <TableHead>Availability</TableHead>
+                  <TableHead title="Most open tickets auto-routing assigns to this member">
+                    Ticket limit
+                  </TableHead>
                   <TableHead>Access</TableHead>
                   <TableHead className="hidden pr-6 sm:table-cell">Joined</TableHead>
                 </TableRow>
@@ -93,7 +97,7 @@ export default function MembersPage() {
                 {members.isPending
                   ? [0, 1].map((i) => (
                       <TableRow key={i}>
-                        <TableCell className="pl-6" colSpan={5}>
+                        <TableCell className="pl-6" colSpan={6}>
                           <Skeleton className="h-8 w-full" />
                         </TableCell>
                       </TableRow>
@@ -190,6 +194,19 @@ function MemberRow({
       </TableCell>
       <TableCell className="text-sm">{availabilityLabel(member.availability)}</TableCell>
       <TableCell>
+        {canManage ? (
+          <TicketLimit
+            key={member.max_open_tickets}
+            name={member.name}
+            value={member.max_open_tickets}
+            disabled={update.isPending}
+            onSave={(max_open_tickets) => update.mutate({ max_open_tickets })}
+          />
+        ) : (
+          <span className="text-sm tabular-nums">{member.max_open_tickets}</span>
+        )}
+      </TableCell>
+      <TableCell>
         {editable ? (
           <Button
             size="sm"
@@ -209,6 +226,42 @@ function MemberRow({
         {formatDate(member.joined_at)}
       </TableCell>
     </TableRow>
+  );
+}
+
+/** Most open tickets auto-routing gives this member; saved on Enter or when leaving the field. */
+function TicketLimit({
+  name,
+  value,
+  disabled,
+  onSave,
+}: {
+  name: string;
+  value: number;
+  disabled: boolean;
+  onSave: (value: number) => void;
+}) {
+  const [draft, setDraft] = useState(String(value));
+  const commit = () => {
+    const n = Number(draft);
+    if (Number.isInteger(n) && n >= 1 && n <= 500 && n !== value) onSave(n);
+    else setDraft(String(value));
+  };
+  return (
+    <Input
+      aria-label={`Open ticket limit for ${name}`}
+      type="number"
+      min={1}
+      max={500}
+      className="h-8 w-20"
+      value={draft}
+      disabled={disabled}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") commit();
+      }}
+    />
   );
 }
 

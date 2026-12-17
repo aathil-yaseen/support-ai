@@ -256,7 +256,7 @@ export interface paths {
         put?: never;
         /**
          * Upload an attachment
-         * @description Store a file and return its id, to send with a ticket message within 24 hours.
+         * @description Store a file and return its id, to send with a ticket message.
          */
         post: operations["upload_api_v1_files_post"];
         delete?: never;
@@ -384,6 +384,320 @@ export interface paths {
         head?: never;
         /** Change a member's role or disable access */
         patch: operations["update_member_api_v1_org_members__member_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/portal/{org_slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public information about a support portal */
+        get: operations["portal_info_api_v1_portal__org_slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/{org_slug}/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign in to the portal */
+        post: operations["login_api_v1_portal__org_slug__auth_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/{org_slug}/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign out of the portal */
+        post: operations["logout_api_v1_portal__org_slug__auth_logout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/{org_slug}/auth/password/forgot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Email a password reset link that returns to this portal */
+        post: operations["forgot_api_v1_portal__org_slug__auth_password_forgot_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/{org_slug}/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Renew the portal session (cookie) */
+        post: operations["refresh_api_v1_portal__org_slug__auth_refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/{org_slug}/auth/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a customer account (a confirmation email follows) */
+        post: operations["register_api_v1_portal__org_slug__auth_register_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/{org_slug}/auth/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm the email address and sign in */
+        post: operations["verify_api_v1_portal__org_slug__auth_verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/{org_slug}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload an attachment */
+        post: operations["upload_api_v1_portal__org_slug__files_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/{org_slug}/files/{attachment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download an attachment
+         * @description Files on public messages of your own requests, and your own unsent uploads.
+         */
+        get: operations["download_api_v1_portal__org_slug__files__attachment_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/{org_slug}/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The signed-in customer */
+        get: operations["me_api_v1_portal__org_slug__me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/{org_slug}/realtime/ticket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Get a single-use ticket for the live-updates socket */
+        post: operations["realtime_ticket_api_v1_portal__org_slug__realtime_ticket_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/{org_slug}/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your requests */
+        get: operations["list_my_tickets_api_v1_portal__org_slug__tickets_get"];
+        put?: never;
+        /** Open a new request */
+        post: operations["create_my_ticket_api_v1_portal__org_slug__tickets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/{org_slug}/tickets/{number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of your requests */
+        get: operations["get_my_ticket_api_v1_portal__org_slug__tickets__number__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/{org_slug}/tickets/{number}/csat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rate how a resolved request was handled */
+        post: operations["rate_my_ticket_api_v1_portal__org_slug__tickets__number__csat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/{org_slug}/tickets/{number}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The conversation (public messages only) */
+        get: operations["my_ticket_messages_api_v1_portal__org_slug__tickets__number__messages_get"];
+        put?: never;
+        /** Reply (reopens a resolved request) */
+        post: operations["reply_to_my_ticket_api_v1_portal__org_slug__tickets__number__messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/realtime/ticket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Get a single-use ticket to open the live-updates socket */
+        post: operations["staff_ticket_api_v1_realtime_ticket_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sla-policies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Response and resolution targets per priority */
+        get: operations["list_sla_policies_api_v1_sla_policies_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sla-policies/{priority}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set the targets for one priority
+         * @description Applies to tickets created or re-prioritised from now on.
+         */
+        put: operations["set_sla_policy_api_v1_sla_policies__priority__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/tickets": {
@@ -569,6 +883,33 @@ export interface components {
              */
             file: string;
         };
+        /** Body_upload_api_v1_portal__org_slug__files_post */
+        Body_upload_api_v1_portal__org_slug__files_post: {
+            /**
+             * File
+             * Format: binary
+             * @description Max 15 MB. Images, PDF, TXT, CSV, DOCX, XLSX.
+             */
+            file: string;
+        };
+        /** BusinessHoursSettings */
+        BusinessHoursSettings: {
+            /**
+             * Days
+             * @description ISO weekdays, 1=Monday
+             */
+            days?: number[];
+            /**
+             * End
+             * @default 17:00
+             */
+            end: string;
+            /**
+             * Start
+             * @default 09:00
+             */
+            start: string;
+        };
         /** ChangePasswordRequest */
         ChangePasswordRequest: {
             /** Current Password */
@@ -622,6 +963,25 @@ export interface components {
             subject: string;
             /** Tags */
             tags?: string[];
+        };
+        /** CsatOut */
+        CsatOut: {
+            /** Comment */
+            comment: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Score */
+            score: number;
+        };
+        /** CsatRequest */
+        CsatRequest: {
+            /** Comment */
+            comment?: string | null;
+            /** Score */
+            score: number;
         };
         /** CustomerOut */
         CustomerOut: {
@@ -769,6 +1129,8 @@ export interface components {
              * Format: date-time
              */
             joined_at: string;
+            /** Max Open Tickets */
+            max_open_tickets: number;
             /** Name */
             name: string;
             role: components["schemas"]["StaffRole"];
@@ -846,6 +1208,12 @@ export interface components {
         /** OrgSettings */
         OrgSettings: {
             /**
+             * Auto Assign
+             * @default true
+             */
+            auto_assign: boolean;
+            business_hours?: components["schemas"]["BusinessHoursSettings"];
+            /**
              * Timezone
              * @default UTC
              */
@@ -895,12 +1263,146 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** Page[PortalTicketOut] */
+        Page_PortalTicketOut_: {
+            /** Items */
+            items: components["schemas"]["PortalTicketOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
         /** Page[TicketOut] */
         Page_TicketOut_: {
             /** Items */
             items: components["schemas"]["TicketOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /** PortalCreateTicketRequest */
+        PortalCreateTicketRequest: {
+            /** Attachment Ids */
+            attachment_ids?: string[];
+            /** Body */
+            body: string;
+            /** Subject */
+            subject: string;
+        };
+        /** PortalCustomer */
+        PortalCustomer: {
+            /** Email */
+            email: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string | null;
+        };
+        /** PortalForgotRequest */
+        PortalForgotRequest: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+        };
+        /** PortalInfo */
+        PortalInfo: {
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+        };
+        /** PortalLoginRequest */
+        PortalLoginRequest: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /** Password */
+            password: string;
+        };
+        /** PortalRegisterRequest */
+        PortalRegisterRequest: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /** Name */
+            name: string;
+            /** Password */
+            password: string;
+        };
+        /** PortalReplyRequest */
+        PortalReplyRequest: {
+            /** Attachment Ids */
+            attachment_ids?: string[];
+            /** Body */
+            body: string;
+        };
+        /** PortalSession */
+        PortalSession: {
+            /** Access Token */
+            access_token: string;
+            customer: components["schemas"]["PortalCustomer"];
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            organization: components["schemas"]["PortalInfo"];
+            /**
+             * Token Type
+             * @default bearer
+             */
+            token_type: string;
+        };
+        /**
+         * PortalTicketOut
+         * @description What a customer sees: no assignee details, tags, SLA or internal data.
+         */
+        PortalTicketOut: {
+            /** Can Rate */
+            can_rate: boolean;
+            /** Can Reply */
+            can_reply: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            csat: components["schemas"]["CsatOut"] | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: number;
+            /** Resolved At */
+            resolved_at: string | null;
+            status: components["schemas"]["TicketStatus"];
+            /** Subject */
+            subject: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** PortalVerifyRequest */
+        PortalVerifyRequest: {
+            /** Token */
+            token: string;
+        };
+        /** RealtimeTicket */
+        RealtimeTicket: {
+            /** Expires In */
+            expires_in: number;
+            /** Ticket */
+            ticket: string;
         };
         /** RegisterRequest */
         RegisterRequest: {
@@ -951,6 +1453,33 @@ export interface components {
             token_type: "bearer";
             user: components["schemas"]["UserOut"];
         };
+        /** SlaPolicyOut */
+        SlaPolicyOut: {
+            /** Business Hours Only */
+            business_hours_only: boolean;
+            /** First Response Minutes */
+            first_response_minutes: number;
+            /** Is Default */
+            is_default: boolean;
+            priority: components["schemas"]["TicketPriority"];
+            /** Resolution Minutes */
+            resolution_minutes: number;
+        };
+        /** SlaState */
+        SlaState: {
+            /** First Response Breached At */
+            first_response_breached_at: string | null;
+            /** First Response Due At */
+            first_response_due_at: string | null;
+            /** Next Due At */
+            next_due_at: string | null;
+            /** Paused */
+            paused: boolean;
+            /** Resolution Breached At */
+            resolution_breached_at: string | null;
+            /** Resolution Due At */
+            resolution_due_at: string | null;
+        };
         /**
          * StaffRole
          * @enum {string}
@@ -973,6 +1502,10 @@ export interface components {
         TicketCounts: {
             /** Active */
             active: number;
+            /** At Risk */
+            at_risk: number;
+            /** Breached */
+            breached: number;
             /** Mine */
             mine: number;
             /** Unassigned */
@@ -991,6 +1524,7 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            csat: components["schemas"]["CsatOut"] | null;
             customer: components["schemas"]["CustomerSummary"];
             /** First Responded At */
             first_responded_at: string | null;
@@ -1004,6 +1538,7 @@ export interface components {
             priority: components["schemas"]["TicketPriority"];
             /** Resolved At */
             resolved_at: string | null;
+            sla: components["schemas"]["SlaState"];
             status: components["schemas"]["TicketStatus"];
             /** Subject */
             subject: string;
@@ -1047,15 +1582,32 @@ export interface components {
         };
         /** UpdateMemberRequest */
         UpdateMemberRequest: {
+            /** Max Open Tickets */
+            max_open_tickets?: number | null;
             role?: components["schemas"]["StaffRole"] | null;
             status?: components["schemas"]["MembershipStatus"] | null;
         };
         /** UpdateOrganizationRequest */
         UpdateOrganizationRequest: {
+            /** Auto Assign */
+            auto_assign?: boolean | null;
+            business_hours?: components["schemas"]["BusinessHoursSettings"] | null;
             /** Name */
             name?: string | null;
             /** Timezone */
             timezone?: string | null;
+        };
+        /** UpdateSlaPolicyRequest */
+        UpdateSlaPolicyRequest: {
+            /**
+             * Business Hours Only
+             * @default false
+             */
+            business_hours_only: boolean;
+            /** First Response Minutes */
+            first_response_minutes: number;
+            /** Resolution Minutes */
+            resolution_minutes: number;
         };
         /** UpdateTicketRequest */
         UpdateTicketRequest: {
@@ -1913,6 +2465,650 @@ export interface operations {
             };
         };
     };
+    portal_info_api_v1_portal__org_slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalInfo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    login_api_v1_portal__org_slug__auth_login_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortalLoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalSession"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    logout_api_v1_portal__org_slug__auth_logout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_slug: string;
+            };
+            cookie?: {
+                supportai_portal?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    forgot_api_v1_portal__org_slug__auth_password_forgot_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortalForgotRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refresh_api_v1_portal__org_slug__auth_refresh_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_slug: string;
+            };
+            cookie?: {
+                supportai_portal?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalSession"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    register_api_v1_portal__org_slug__auth_register_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortalRegisterRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_api_v1_portal__org_slug__auth_verify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortalVerifyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalSession"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_api_v1_portal__org_slug__files_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_api_v1_portal__org_slug__files_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttachmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_api_v1_portal__org_slug__files__attachment_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attachment_id: string;
+                org_slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    me_api_v1_portal__org_slug__me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalCustomer"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    realtime_ticket_api_v1_portal__org_slug__realtime_ticket_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RealtimeTicket"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_my_tickets_api_v1_portal__org_slug__tickets_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                org_slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_PortalTicketOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_my_ticket_api_v1_portal__org_slug__tickets_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortalCreateTicketRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalTicketOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_my_ticket_api_v1_portal__org_slug__tickets__number__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                number: number;
+                org_slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalTicketOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rate_my_ticket_api_v1_portal__org_slug__tickets__number__csat_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                number: number;
+                org_slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CsatRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CsatOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_ticket_messages_api_v1_portal__org_slug__tickets__number__messages_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                number: number;
+                org_slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reply_to_my_ticket_api_v1_portal__org_slug__tickets__number__messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                number: number;
+                org_slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortalReplyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_ticket_api_v1_realtime_ticket_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RealtimeTicket"];
+                };
+            };
+        };
+    };
+    list_sla_policies_api_v1_sla_policies_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SlaPolicyOut"][];
+                };
+            };
+        };
+    };
+    set_sla_policy_api_v1_sla_policies__priority__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                priority: components["schemas"]["TicketPriority"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSlaPolicyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SlaPolicyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_tickets_api_v1_tickets_get: {
         parameters: {
             query?: {
@@ -1924,6 +3120,7 @@ export interface operations {
                 tag?: string | null;
                 /** @description Words, #number or email */
                 q?: string | null;
+                sla?: ("at_risk" | "breached") | null;
                 sort?: "-updated_at" | "-created_at" | "created_at";
                 limit?: number;
                 cursor?: string | null;

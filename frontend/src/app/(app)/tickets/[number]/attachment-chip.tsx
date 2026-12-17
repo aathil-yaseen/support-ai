@@ -5,15 +5,22 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { errorMessage } from "@/lib/api/client";
-import { type Attachment, downloadAttachment } from "@/lib/tickets/files";
+import {
+  type Attachment,
+  downloadAttachment,
+  type FileTransport,
+  staffFiles,
+} from "@/lib/tickets/files";
 import { fileSize } from "@/lib/tickets/labels";
 
 export function AttachmentChip({
   attachment,
   onRemove,
+  transport = staffFiles,
 }: {
   attachment: Attachment;
   onRemove?: () => void;
+  transport?: FileTransport;
 }) {
   const [busy, setBusy] = useState(false);
   return (
@@ -26,7 +33,7 @@ export function AttachmentChip({
         onClick={async () => {
           setBusy(true);
           try {
-            await downloadAttachment(attachment);
+            await downloadAttachment(attachment, transport);
           } catch (error) {
             toast.error(errorMessage(error));
           } finally {

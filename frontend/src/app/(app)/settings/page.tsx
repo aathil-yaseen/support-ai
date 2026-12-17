@@ -26,6 +26,8 @@ import { useOrganization, useOrgKey } from "@/lib/api/queries";
 import { useAuth } from "@/lib/auth/auth-provider";
 import { orgNameSchema } from "@/lib/validation";
 
+import { PortalLinkCard, RoutingCard, SlaPoliciesCard } from "./support-settings";
+
 const schema = z.object({ name: orgNameSchema, timezone: z.string().min(1) });
 type Values = z.infer<typeof schema>;
 
@@ -110,6 +112,7 @@ export default function SettingsPage() {
                 </Field>
                 <Field>
                   <FieldLabel>Workspace address</FieldLabel>
+                  <FieldDescription>Used in your customer portal link.</FieldDescription>
                   <p className="font-mono text-sm text-muted-foreground">{org.data?.slug}</p>
                 </Field>
               </FieldGroup>
@@ -127,6 +130,17 @@ export default function SettingsPage() {
           ) : null}
         </form>
       </Card>
+      {org.data ? (
+        <>
+          <PortalLinkCard slug={org.data.slug} />
+          <RoutingCard
+            key={JSON.stringify(org.data.settings)}
+            org={org.data}
+            canManage={canManage}
+          />
+        </>
+      ) : null}
+      <SlaPoliciesCard canManage={canManage} />
     </>
   );
 }

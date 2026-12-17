@@ -101,3 +101,130 @@ def invitation_email(to: str, org_name: str, inviter: str, role: str, link: str)
             "If you were not expecting this invitation, you can ignore this email."
         ),
     )
+
+
+def _line(value: str, limit: int = 120) -> str:
+    """Header-safe single line (ticket subjects are user input)."""
+    flat = " ".join(value.split())
+    return flat if len(flat) <= limit else flat[: limit - 1] + "…"
+
+
+def _quote(body: str, limit: int = 4000) -> str:
+    text = body if len(body) <= limit else body[:limit] + "\n[…]"
+    return "\n".join(f"> {line}" for line in text.splitlines())
+
+
+def portal_verify_email(to: str, name: str, org_name: str, link: str) -> Email:
+    return Email(
+        to=to,
+        subject=f"Confirm your email for {_line(org_name)}",
+        text=(
+            f"Hi {_line(name, 80)},\n\n"
+            f"Confirm your email address to open your {_line(org_name)} help center account:\n\n"
+            f"{link}\n\nThe link is valid for 24 hours. If you did not ask for this, ignore it."
+        ),
+    )
+
+
+def portal_already_registered_email(to: str, org_name: str, login_link: str) -> Email:
+    return Email(
+        to=to,
+        subject=f"Your {_line(org_name)} help center account",
+        text=(
+            "Someone (hopefully you) tried to create a support account with this email address, "
+            "but you already have one.\n\n"
+            f"Sign in here: {login_link}\n\n"
+            "Forgot your password? Use the reset link on the sign-in page."
+        ),
+    )
+
+
+def ticket_received_email(
+    to: str, name: str, org_name: str, number: int, subject: str, link: str
+) -> Email:
+    return Email(
+        to=to,
+        subject=f"[#{number}] We received your request: {_line(subject)}",
+        text=(
+            f"Hi {_line(name, 80)},\n\n"
+            f"Thanks for contacting {_line(org_name)}. Your request #{number} is in our queue "
+            "and the team will reply soon.\n\n"
+            f"Follow it here: {link}\n"
+        ),
+    )
+
+
+def agent_reply_email(
+    to: str,
+    name: str,
+    org_name: str,
+    number: int,
+    subject: str,
+    body: str,
+    link: str,
+    *,
+    resolved: bool = False,
+) -> Email:
+    """A reply; when it also resolved the request, one email says both."""
+    follow = (
+        f"We marked this request as resolved. How did we do? Rate the help you got, or reply "
+        f"if it is not solved: {link}\n"
+        if resolved
+        else f"Reply or follow the request here: {link}\n"
+    )
+    return Email(
+        to=to,
+        subject=f"[#{number}] {'Resolved' if resolved else 'New reply'}: {_line(subject)}",
+        text=(
+            f"Hi {_line(name, 80)},\n\n{_line(org_name)} replied to your request #{number}:\n\n"
+            f"{_quote(body)}\n\n{follow}"
+        ),
+    )
+
+
+def ticket_resolved_email(
+    to: str, name: str, org_name: str, number: int, subject: str, link: str
+) -> Email:
+    return Email(
+        to=to,
+        subject=f"[#{number}] Resolved: {_line(subject)}",
+        text=(
+            f"Hi {_line(name, 80)},\n\n"
+            f"{_line(org_name)} marked your request #{number} as resolved.\n\n"
+            f"How did we do? Rate the help you got, or reply if it is not solved: {link}\n"
+        ),
+    )
+
+
+def ticket_assigned_email(to: str, agent: str, number: int, subject: str, link: str) -> Email:
+    return Email(
+        to=to,
+        subject=f"[#{number}] Assigned to you: {_line(subject)}",
+        text=f"Hi {_line(agent, 80)},\n\nTicket #{number} was assigned to you.\n\n{link}\n",
+    )
+
+
+def customer_replied_email(
+    to: str, agent: str, customer: str, number: int, subject: str, body: str, link: str
+) -> Email:
+    return Email(
+        to=to,
+        subject=f"[#{number}] Customer replied: {_line(subject)}",
+        text=(
+            f"Hi {_line(agent, 80)},\n\n{_line(customer, 80)} replied on ticket #{number}:\n\n"
+            f"{_quote(body)}\n\n{link}\n"
+        ),
+    )
+
+
+def sla_breached_email(
+    to: str, agent: str, number: int, subject: str, kind: str, link: str
+) -> Email:
+    target = "first response" if kind == "first_response" else "resolution"
+    return Email(
+        to=to,
+        subject=f"[#{number}] SLA missed ({target}): {_line(subject)}",
+        text=(
+            f"Hi {_line(agent, 80)},\n\nTicket #{number} missed its {target} target.\n\n{link}\n"
+        ),
+    )

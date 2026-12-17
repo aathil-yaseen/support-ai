@@ -41,7 +41,15 @@ async def update_org(
     meta: Meta,
     principal: StaffPrincipal = require(Permission.ORG_MANAGE),
 ) -> OrganizationOut:
-    org = await service.update_org(db, principal, name=body.name, timezone=body.timezone, meta=meta)
+    org = await service.update_org(
+        db,
+        principal,
+        name=body.name,
+        timezone=body.timezone,
+        business_hours=body.business_hours.model_dump() if body.business_hours else None,
+        auto_assign=body.auto_assign,
+        meta=meta,
+    )
     return OrganizationOut.model_validate(org)
 
 
@@ -68,7 +76,13 @@ async def update_member(
     principal: StaffPrincipal = require(Permission.MEMBERS_MANAGE),
 ) -> MemberOut:
     return await service.update_member(
-        db, principal, member_id, role=body.role, status=body.status, meta=meta
+        db,
+        principal,
+        member_id,
+        role=body.role,
+        status=body.status,
+        max_open_tickets=body.max_open_tickets,
+        meta=meta,
     )
 
 

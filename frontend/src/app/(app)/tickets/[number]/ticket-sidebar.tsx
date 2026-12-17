@@ -4,6 +4,7 @@ import { Mail, Phone, Building2, X } from "lucide-react";
 import { useState } from "react";
 
 import { SimpleSelect } from "@/components/simple-select";
+import { Stars } from "@/components/stars";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,6 +22,9 @@ import {
   timeAgo,
 } from "@/lib/tickets/labels";
 
+import { SLA_TONE_STYLES, slaTargets, useNow } from "@/lib/tickets/sla";
+import { cn } from "@/lib/utils";
+
 import { useUpdateTicket } from "./use-ticket-actions";
 
 type Ticket = Schemas["TicketOut"];
@@ -35,6 +39,8 @@ export function TicketSidebar({ ticket, readOnly }: { ticket: Ticket; readOnly: 
           <Properties ticket={ticket} readOnly={readOnly} />
         </CardContent>
       </Card>
+      <SlaCard ticket={ticket} />
+      {ticket.csat ? <CsatCard csat={ticket.csat} /> : null}
       <CustomerCard ticket={ticket} />
       <Timeline ticketId={ticket.id} />
     </aside>
@@ -179,6 +185,53 @@ function TagEditor({
       ) : null}
       {error ? <p className="text-xs text-destructive">{error}</p> : null}
     </div>
+  );
+}
+
+function SlaCard({ ticket }: { ticket: Ticket }) {
+  const now = useNow();
+  const targets = slaTargets(ticket, now);
+  if (targets.every((t) => t.tone === "none")) return null;
+  return (
+    <Card size="sm">
+      <CardHeader>
+        <CardTitle className="text-sm">Service level</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-2">
+        {targets.map((t) => (
+          <div key={t.label} className="flex items-center justify-between gap-2 text-sm">
+            <span className="text-muted-foreground">{t.label}</span>
+            <span
+              className={cn(
+                "rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap",
+                SLA_TONE_STYLES[t.tone],
+              )}
+            >
+              {t.state}
+            </span>
+          </div>
+        ))}
+      </CardContent>
+    </Card>
+  );
+}
+
+function CsatCard({ csat }: { csat: NonNullable<Ticket["csat"]> }) {
+  return (
+    <Card size="sm">
+      <CardHeader>
+        <CardTitle className="text-sm">Customer rating</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-1.5 text-sm">
+        <div className="flex items-center gap-2">
+          <Stars value={csat.score} />
+          <span className="text-muted-foreground">{timeAgo(csat.created_at)}</span>
+        </div>
+        {csat.comment ? (
+          <p className="break-words whitespace-pre-wrap text-muted-foreground">“{csat.comment}”</p>
+        ) : null}
+      </CardContent>
+    </Card>
   );
 }
 

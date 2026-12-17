@@ -4,18 +4,24 @@ import uuid
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Path, Query, status
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 
-from supportai.auth.deps import DbSession, StaffPrincipal, require
+from supportai.audit.service import record
+from supportai.auth.deps import DbSession, Meta, StaffPrincipal, require
+from supportai.core.db import utcnow
 from supportai.core.permissions import Permission
 from supportai.core.schemas import Page, ResponseModel
-from supportai.tickets import service
-from supportai.tickets.models import TicketPriority, TicketStatus
+from supportai.tickets import service, sla
+from supportai.tickets.effects import Fx
+from supportai.tickets.models import SlaPolicy, TicketPriority, TicketStatus
 from supportai.tickets.schemas import (
     CreateMessageRequest,
     CreateTicketRequest,
     EventOut,
     MessageOut,
+    SlaPolicyOut,
     TicketOut,
+    UpdateSlaPolicyRequest,
     UpdateTicketRequest,
 )
 
@@ -27,6 +33,8 @@ class TicketCounts(ResponseModel):
     unassigned: int
     active: int
     waiting: int
+    at_risk: int
+    breached: int
 
 
 @router.get("", summary="List and search tickets")
@@ -41,6 +49,7 @@ async def list_tickets(
     customer: uuid.UUID | None = None,
     tag: Annotated[str | None, Query(max_length=40)] = None,
     q: Annotated[str | None, Query(max_length=200, description="Words, #number or email")] = None,
+    sla: Literal["at_risk", "breached"] | None = None,
     sort: Literal["-updated_at", "-created_at", "created_at"] = "-updated_at",
     limit: Annotated[int, Query(ge=1, le=100)] = 25,
     cursor: Annotated[str | None, Query(max_length=200)] = None,
@@ -54,6 +63,7 @@ async def list_tickets(
         customer_id=customer,
         tag=tag,
         q=q.strip() if q and q.strip() else None,
+        sla_filter=sla,
         sort=sort,
         limit=limit,
         cursor=cursor,
@@ -72,9 +82,10 @@ async def counts(
 async def create_ticket(
     body: CreateTicketRequest,
     db: DbSession,
+    fx: Fx,
     principal: StaffPrincipal = require(Permission.TICKETS_WRITE),
 ) -> TicketOut:
-    ticket = await service.create_ticket(db, principal, body)
+    ticket = await service.create_ticket(db, principal, body, fx)
     return (await service.hydrate(db, [ticket]))[0]
 
 
@@ -103,9 +114,10 @@ async def update_ticket(
     ticket_id: uuid.UUID,
     body: UpdateTicketRequest,
     db: DbSession,
+    fx: Fx,
     principal: StaffPrincipal = require(Permission.TICKETS_WRITE),
 ) -> TicketOut:
-    ticket = await service.update_ticket(db, principal, ticket_id, body)
+    ticket = await service.update_ticket(db, principal, ticket_id, body, fx)
     return (await service.hydrate(db, [ticket]))[0]
 
 
@@ -127,9 +139,10 @@ async def add_message(
     ticket_id: uuid.UUID,
     body: CreateMessageRequest,
     db: DbSession,
+    fx: Fx,
     principal: StaffPrincipal = require(Permission.TICKETS_WRITE),
 ) -> MessageOut:
-    message = await service.add_message(db, principal, ticket_id, body)
+    message = await service.add_message(db, principal, ticket_id, body, fx)
     return await service.message_view(db, principal.org_id, message)
 
 
@@ -140,3 +153,53 @@ async def list_events(
     principal: StaffPrincipal = require(Permission.TICKETS_READ),
 ) -> list[EventOut]:
     return await service.list_events(db, principal.org_id, ticket_id)
+
+
+sla_router = APIRouter(prefix="/sla-policies", tags=["SLA"])
+
+
+@sla_router.get("", summary="Response and resolution targets per priority")
+async def list_sla_policies(
+    db: DbSession, principal: StaffPrincipal = require(Permission.TICKETS_READ)
+) -> list[SlaPolicyOut]:
+    return [SlaPolicyOut.model_validate(t) for t in await sla.list_targets(db, principal.org_id)]
+
+
+@sla_router.put("/{priority}", summary="Set the targets for one priority")
+async def set_sla_policy(
+    priority: TicketPriority,
+    body: UpdateSlaPolicyRequest,
+    db: DbSession,
+    meta: Meta,
+    principal: StaffPrincipal = require(Permission.ORG_MANAGE),
+) -> SlaPolicyOut:
+    """Applies to tickets created or re-prioritised from now on."""
+    await db.execute(
+        pg_insert(SlaPolicy)
+        .values(
+            org_id=principal.org_id,
+            priority=priority,
+            first_response_minutes=body.first_response_minutes,
+            resolution_minutes=body.resolution_minutes,
+            business_hours_only=body.business_hours_only,
+        )
+        .on_conflict_do_update(
+            constraint="uq_sla_policies_org_priority",
+            set_={
+                "first_response_minutes": body.first_response_minutes,
+                "resolution_minutes": body.resolution_minutes,
+                "business_hours_only": body.business_hours_only,
+                "updated_at": utcnow(),
+            },
+        )
+    )
+    await record(
+        db,
+        "settings.sla_updated",
+        org_id=principal.org_id,
+        actor_user_id=principal.user_id,
+        meta=meta,
+        data={"priority": priority.value, **body.model_dump()},
+    )
+    await db.commit()
+    return SlaPolicyOut.model_validate(await sla.targets_for(db, principal.org_id, priority))

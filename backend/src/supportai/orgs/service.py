@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import timedelta
+from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -37,15 +38,23 @@ async def update_org(
     name: str | None,
     timezone: str | None,
     meta: RequestMeta,
+    business_hours: dict[str, Any] | None = None,
+    auto_assign: bool | None = None,
 ) -> Organization:
     org = await get_org(db, principal.org_id)
-    changes: dict[str, str] = {}
+    changes: dict[str, Any] = {}
     if name is not None and name != org.name:
         changes["name"] = name
         org.name = name
     if timezone is not None and timezone != org.settings.get("timezone"):
         changes["timezone"] = timezone
         org.settings = {**org.settings, "timezone": timezone}
+    if business_hours is not None and business_hours != org.settings.get("business_hours"):
+        changes["business_hours"] = business_hours
+        org.settings = {**org.settings, "business_hours": business_hours}
+    if auto_assign is not None and auto_assign != org.settings.get("auto_assign", True):
+        changes["auto_assign"] = auto_assign
+        org.settings = {**org.settings, "auto_assign": auto_assign}
     if changes:
         await record(
             db,
@@ -70,6 +79,7 @@ def _member_out(m: Membership, u: User) -> MemberOut:
         role=m.role,
         status=m.status,
         availability=m.availability,
+        max_open_tickets=m.max_open_tickets,
         joined_at=m.created_at,
     )
 
@@ -109,13 +119,18 @@ async def update_member(
     role: StaffRole | None,
     status: MembershipStatus | None,
     meta: RequestMeta,
+    max_open_tickets: int | None = None,
 ) -> MemberOut:
     member, user = await _get_member(db, principal.org_id, member_id)
-    if member.id == principal.membership_id:
-        raise forbidden("You cannot change your own role or status.")
-    if member.role == StaffRole.OWNER:
-        raise forbidden("The workspace owner cannot be changed here.")
+    if role is not None or status is not None:
+        if member.id == principal.membership_id:
+            raise forbidden("You cannot change your own role or status.")
+        if member.role == StaffRole.OWNER:
+            raise forbidden("The workspace owner cannot be changed here.")
     changes: dict[str, str] = {}
+    if max_open_tickets is not None and max_open_tickets != member.max_open_tickets:
+        changes["max_open_tickets"] = f"{member.max_open_tickets} -> {max_open_tickets}"
+        member.max_open_tickets = max_open_tickets
     if role is not None and role != member.role:
         if role not in GRANTABLE_ROLES[principal.role]:
             raise forbidden(f"You cannot assign the {role.value} role.")

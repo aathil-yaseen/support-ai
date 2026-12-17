@@ -82,17 +82,22 @@ export function describeEvent(event: Event): string {
   switch (event.type) {
     case "created":
       return "opened the ticket";
-    case "status_changed":
-      return `changed status from ${STATUS_LABELS[d.from as TicketStatus] ?? d.from} to ${
+    case "status_changed": {
+      const change = `${STATUS_LABELS[d.from as TicketStatus] ?? d.from} to ${
         STATUS_LABELS[d.to as TicketStatus] ?? d.to
       }`;
+      if (d.reason === "reopened") return `reopened the ticket by replying (${change})`;
+      if (d.reason === "auto") return `closed the ticket automatically (${change})`;
+      return `changed status from ${change}`;
+    }
     case "priority_changed":
       return `changed priority from ${PRIORITY_LABELS[d.from as TicketPriority] ?? d.from} to ${
         PRIORITY_LABELS[d.to as TicketPriority] ?? d.to
       }`;
     case "assigned": {
       const to = d.to as Ref;
-      return to ? `assigned to ${to.name ?? "a member"}` : "removed the assignee";
+      if (!to) return "removed the assignee";
+      return `assigned to ${to.name ?? "a member"}${d.reason === "auto" ? " (auto-routing)" : ""}`;
     }
     case "tagged": {
       const added = (d.added as string[]) ?? [];
@@ -105,6 +110,12 @@ export function describeEvent(event: Event): string {
         .join(" and ")
         .replace(/^/, "tags: ");
     }
+    case "sla_breached":
+      return d.kind === "first_response"
+        ? "recorded a missed first-response target"
+        : "recorded a missed resolution target";
+    case "csat_received":
+      return `rated the support ${d.score}/5`;
     default:
       return event.type.replaceAll("_", " ");
   }

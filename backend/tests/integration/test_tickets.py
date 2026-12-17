@@ -147,7 +147,14 @@ async def test_assign_priority_and_tags_write_events(client, app):
     mine = await agent.client.get(f"{API}/tickets?assignee=me", headers=agent.headers)
     assert [t["id"] for t in mine.json()["items"]] == [ticket["id"]]
     counts = (await agent.client.get(f"{API}/tickets/counts", headers=agent.headers)).json()
-    assert counts == {"mine": 1, "unassigned": 0, "active": 1, "waiting": 0}
+    assert counts == {
+        "mine": 1,
+        "unassigned": 0,
+        "active": 1,
+        "waiting": 0,
+        "at_risk": 0,
+        "breached": 0,
+    }
 
     unassign = await client.patch(url, headers=owner.headers, json={"assignee_id": None})
     assert unassign.json()["assignee"] is None

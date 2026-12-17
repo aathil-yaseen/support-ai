@@ -175,7 +175,7 @@ async def _load_membership(
     return (row[0], row[1]) if row else None
 
 
-async def _revoke_family(db: AsyncSession, family_id: uuid.UUID) -> None:
+async def revoke_family(db: AsyncSession, family_id: uuid.UUID) -> None:
     await db.execute(
         update(RefreshToken)
         .where(RefreshToken.family_id == family_id, RefreshToken.revoked_at.is_(None))
@@ -301,7 +301,10 @@ async def refresh(
         raise unauthorized("auth.no_session", "No active session.")
     token = await db.scalar(
         select(RefreshToken)
-        .where(RefreshToken.token_hash == hash_token(raw_token))
+        .where(
+            RefreshToken.token_hash == hash_token(raw_token),
+            RefreshToken.principal == Principal.STAFF,
+        )
         .with_for_update()
     )
     if token is None:
@@ -316,10 +319,10 @@ async def refresh(
         # treated as theft and the whole family is revoked.
         grace = timedelta(seconds=settings.refresh_reuse_grace_seconds)
         within_grace = token.revoked_at is not None and now - token.revoked_at <= grace
-        if within_grace and not await _family_alive(db, token.family_id, now):
+        if within_grace and not await family_alive(db, token.family_id, now):
             raise unauthorized("auth.session_revoked", "Session ended. Please sign in again.")
     if token.replaced_by is not None and not within_grace:
-        await _revoke_family(db, token.family_id)
+        await revoke_family(db, token.family_id)
         await set_context(db, org_id=token.org_id)
         await record(
             db,
@@ -339,7 +342,7 @@ async def refresh(
     user = await db.get(User, token.user_id)
     loaded = await _load_membership(db, token.user_id, token.org_id)
     if user is None or not user.is_active or loaded is None:
-        await _revoke_family(db, token.family_id)
+        await revoke_family(db, token.family_id)
         await db.commit()
         raise unauthorized("auth.account_disabled", "This account no longer has access.")
     membership, org = loaded
@@ -358,7 +361,7 @@ async def refresh(
     )
 
 
-async def _family_alive(db: AsyncSession, family_id: uuid.UUID, now: datetime) -> bool:
+async def family_alive(db: AsyncSession, family_id: uuid.UUID, now: datetime) -> bool:
     """A session family is alive while it has an unrevoked, unexpired token."""
     alive = await db.scalar(
         select(RefreshToken.id)
@@ -427,7 +430,7 @@ async def logout(db: AsyncSession, *, raw_token: str | None, meta: RequestMeta) 
     )
     if token is None:
         return
-    await _revoke_family(db, token.family_id)
+    await revoke_family(db, token.family_id)
     await set_context(db, org_id=token.org_id, user_id=token.user_id)
     await record(db, "auth.logout", org_id=token.org_id, actor_user_id=token.user_id, meta=meta)
     await db.commit()
@@ -450,7 +453,7 @@ async def switch_org(
     user = await db.get(User, user_id)
     if user is None:
         raise unauthorized()
-    await _revoke_family(db, current_family)
+    await revoke_family(db, current_family)
     await record(db, "auth.switch_org", org_id=org.id, actor_user_id=user_id, meta=meta)
     return await _issue_session(db, settings, user=user, membership=membership, org=org, meta=meta)
 
@@ -468,7 +471,13 @@ async def me(db: AsyncSession, *, user_id: uuid.UUID, org_id: uuid.UUID) -> MeRe
 
 
 async def forgot_password(
-    db: AsyncSession, settings: Settings, limiter: RateLimiter, *, email: str, meta: RequestMeta
+    db: AsyncSession,
+    settings: Settings,
+    limiter: RateLimiter,
+    *,
+    email: str,
+    meta: RequestMeta,
+    reset_path: str = "/reset-password",
 ) -> None:
     await limiter.hit("forgot_ip", meta.ip or "unknown", limit=5, window_seconds=3600)
     await limiter.hit("forgot_email", email.lower(), limit=3, window_seconds=3600)
@@ -486,7 +495,7 @@ async def forgot_password(
     )
     await record(db, "auth.password_reset_requested", org_id=None, actor_user_id=user.id, meta=meta)
     await db.commit()
-    link = f"{settings.web_base_url}/reset-password?token={raw}"
+    link = f"{settings.web_base_url}{reset_path}?token={raw}"
     await enqueue_email(
         password_reset_email(user.email, user.name, link, settings.password_reset_ttl_minutes)
     )
@@ -512,6 +521,8 @@ async def reset_password(
     check_password_policy(password, email=user.email)
     user.password_hash = hash_password(password)
     token.used_at = utcnow()
+    # The reset link arrived by email, which proves the address belongs to this person.
+    user.email_verified_at = user.email_verified_at or token.used_at
     await revoke_user_sessions(db, user.id)
     await record(db, "auth.password_reset", org_id=None, actor_user_id=user.id, meta=meta)
     await db.commit()

@@ -24,7 +24,13 @@ const schema = z
   });
 type Values = z.infer<typeof schema>;
 
-export function ResetPasswordForm() {
+export function ResetPasswordForm({
+  loginHref = "/login",
+  forgotHref = "/forgot-password",
+}: {
+  loginHref?: string;
+  forgotHref?: string;
+}) {
   const token = useSearchParams().get("token") ?? "";
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
@@ -40,7 +46,7 @@ export function ResetPasswordForm() {
         api.POST("/api/v1/auth/password/reset", { body: { token, password: values.password } }),
       );
       toast.success("Password updated. Sign in with your new password.");
-      router.replace("/login");
+      router.replace(loginHref);
     } catch (error) {
       if (!applyFieldErrors(error, form.setError)) setFormError(errorMessage(error));
     }
@@ -56,7 +62,7 @@ export function ResetPasswordForm() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button className="w-full" nativeButton={false} render={<Link href="/forgot-password" />}>
+          <Button className="w-full" nativeButton={false} render={<Link href={forgotHref} />}>
             Request a new link
           </Button>
         </CardContent>
@@ -78,7 +84,7 @@ export function ResetPasswordForm() {
               <Alert variant="destructive">
                 <AlertDescription>
                   {formError}{" "}
-                  <Link href="/forgot-password" className="underline">
+                  <Link href={forgotHref} className="underline">
                     Request a new link
                   </Link>
                 </AlertDescription>
