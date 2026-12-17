@@ -21,9 +21,22 @@ class Permission(StrEnum):
     MEMBERS_INVITE = "members:invite"
     MEMBERS_MANAGE = "members:manage"
     AUDIT_READ = "audit:read"
+    TICKETS_READ = "tickets:read"
+    TICKETS_WRITE = "tickets:write"
+    CUSTOMERS_READ = "customers:read"
+    CUSTOMERS_WRITE = "customers:write"
 
 
-_AGENT = frozenset({Permission.ORG_READ, Permission.MEMBERS_READ})
+_AGENT = frozenset(
+    {
+        Permission.ORG_READ,
+        Permission.MEMBERS_READ,
+        Permission.TICKETS_READ,
+        Permission.TICKETS_WRITE,
+        Permission.CUSTOMERS_READ,
+        Permission.CUSTOMERS_WRITE,
+    }
+)
 _ADMIN = _AGENT | {
     Permission.ORG_MANAGE,
     Permission.MEMBERS_INVITE,

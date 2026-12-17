@@ -1,21 +1,14 @@
-"use client";
+import { Suspense } from "react";
 
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
-
-import { AppShell } from "@/components/app-shell/app-shell";
+import { AppGuard } from "@/components/app-guard";
 import { FullPageLoader } from "@/components/full-page-loader";
-import { useAuth } from "@/lib/auth/auth-provider";
 
+// The guard reads the current URL (for the sign-in redirect), which is only known at request
+// time on dynamic routes, so it renders inside a Suspense boundary.
 export default function AppLayout({ children }: { children: React.ReactNode }) {
-  const { status } = useAuth();
-  const router = useRouter();
-  const pathname = usePathname();
-
-  useEffect(() => {
-    if (status === "anonymous") router.replace(`/login?next=${encodeURIComponent(pathname)}`);
-  }, [status, router, pathname]);
-
-  if (status !== "authenticated") return <FullPageLoader />;
-  return <AppShell>{children}</AppShell>;
+  return (
+    <Suspense fallback={<FullPageLoader />}>
+      <AppGuard>{children}</AppGuard>
+    </Suspense>
+  );
 }

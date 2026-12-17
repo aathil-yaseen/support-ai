@@ -4,13 +4,15 @@ AI-powered customer support and ticket management for small support teams: a sha
 a knowledge base the AI answers from (with citations), and AI help for agents that is measured,
 not assumed.
 
-> **Status: v2 rewrite in progress (branch `v2`).** Milestone **M1 Foundation** is complete:
-> multi-tenant workspaces, secure authentication, team invitations, roles, audit log, and the app
-> shell. Tickets, the knowledge base and AI features arrive in M2 to M4 (see the
+> **Status: v2 rewrite in progress (branch `v2`).** Milestone **M1 Foundation** is complete
+> (multi-tenant workspaces, secure authentication, team invitations, roles, audit log, app shell),
+> and **M2 Tickets** is half done: the shared inbox and ticket workspace work; SLA targets,
+> routing, live updates, email notifications and the customer portal come next. The knowledge
+> base and AI features arrive in M3 and M4 (see the
 > [roadmap](docs/architecture/README.md#implementation-roadmap)). The original v1 (NestJS +
 > separate Python AI service) is on the `master` branch.
 
-## What works today (M1)
+## What works today (M1 and the first half of M2)
 
 - **Workspaces (multi-tenant).** Anyone can create a workspace and becomes its owner. Every
   tenant table is isolated twice: by `org_id` in every query and by PostgreSQL row-level security,
@@ -23,6 +25,18 @@ not assumed.
   set availability for ticket routing.
 - **Audit log.** Sign-ins, invitations, role and settings changes, with filters and paging.
   The database role the app uses cannot edit or delete audit entries.
+- **Tickets.** Agents log customer requests (phone, chat, in person), with per-workspace ticket
+  numbers (#1, #2…). A ticket has a status lifecycle enforced by the API (open, in progress,
+  waiting for customer, resolved, closed; closed tickets are read-only), priority, assignee and
+  tags. Every change is recorded in a timeline.
+- **Conversation.** Public replies and internal notes that only staff see. The first public reply
+  records the first-response time and moves an open ticket to in progress; an agent can reply
+  and set the next status in one step.
+- **Attachments.** Images, PDF, TXT, CSV, DOCX and XLSX up to 15 MB. The file's real content must
+  match its extension; files are stored under random names and downloaded only through an
+  authorized endpoint with safe headers.
+- **Inbox.** Views for my open tickets, unassigned, all open, waiting on customer and resolved,
+  with counts, paging and search by words, #number or customer email.
 - **App.** Responsive UI with light and dark themes; every screen uses live API data.
 
 ## Architecture

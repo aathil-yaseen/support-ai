@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useInvitations, useMembers, useOrganization } from "@/lib/api/queries";
+import { useInvitations, useMembers, useOrganization, useTicketCounts } from "@/lib/api/queries";
 import { useAuth } from "@/lib/auth/auth-provider";
 import { availabilityLabel, roleLabel } from "@/lib/format";
 
@@ -17,6 +17,7 @@ export default function HomePage() {
   const org = useOrganization();
   const members = useMembers();
   const invitations = useInvitations(can("members:invite"));
+  const counts = useTicketCounts();
   if (!me) return null;
 
   const self = members.data?.find((m) => m.id === me.membership_id);
@@ -47,10 +48,15 @@ export default function HomePage() {
         description={`You are signed in to ${me.organization.name} as ${roleLabel(me.role).toLowerCase()}.`}
       />
       <div className="grid gap-4 md:grid-cols-3">
-        <Stat label="Active members" value={members.isPending ? null : activeMembers} />
         <Stat
-          label="Pending invitations"
-          value={can("members:invite") ? (invitations.isPending ? null : pending) : "—"}
+          label="Assigned to you"
+          value={counts.data?.mine ?? (counts.isError ? "—" : null)}
+          href="/inbox?view=mine"
+        />
+        <Stat
+          label="Unassigned open tickets"
+          value={counts.data?.unassigned ?? (counts.isError ? "—" : null)}
+          href="/inbox?view=unassigned"
         />
         <Stat
           label="Your availability"
@@ -117,9 +123,17 @@ export default function HomePage() {
   );
 }
 
-function Stat({ label, value }: { label: string; value: number | string | null }) {
-  return (
-    <Card>
+function Stat({
+  label,
+  value,
+  href,
+}: {
+  label: string;
+  value: number | string | null;
+  href?: string;
+}) {
+  const card = (
+    <Card className={href ? "h-full transition-colors hover:bg-muted/40" : "h-full"}>
       <CardHeader>
         <CardDescription>{label}</CardDescription>
         <CardTitle className="text-3xl tabular-nums">
@@ -127,6 +141,13 @@ function Stat({ label, value }: { label: string; value: number | string | null }
         </CardTitle>
       </CardHeader>
     </Card>
+  );
+  return href ? (
+    <Link href={href} className="rounded-xl focus-visible:ring-3 focus-visible:ring-ring/50">
+      {card}
+    </Link>
+  ) : (
+    card
   );
 }
 
