@@ -1,6 +1,6 @@
 "use client";
 
-import { Home, ScrollText, Settings, Users } from "lucide-react";
+import { Home, Inbox, ScrollText, Settings, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -14,6 +14,7 @@ import { WorkspaceSwitcher } from "./workspace-switcher";
 
 const NAV = [
   { href: "/home", label: "Home", icon: Home, permission: null },
+  { href: "/inbox", label: "Inbox", icon: Inbox, permission: "tickets:read" },
   { href: "/members", label: "Members", icon: Users, permission: "members:read" },
   { href: "/audit", label: "Audit log", icon: ScrollText, permission: "audit:read" },
   { href: "/settings", label: "Settings", icon: Settings, permission: "org:read" },
@@ -22,6 +23,7 @@ const NAV = [
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { can } = useAuth();
   const pathname = usePathname();
+  const wide = pathname.startsWith("/inbox") || pathname.startsWith("/tickets/");
   const items = NAV.filter((item) => item.permission === null || can(item.permission));
 
   const nav = (orientation: "vertical" | "horizontal") => (
@@ -33,7 +35,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       )}
     >
       {items.map(({ href, label, icon: Icon }) => {
-        const active = pathname === href || pathname.startsWith(`${href}/`);
+        const active =
+          pathname === href ||
+          pathname.startsWith(`${href}/`) ||
+          (href === "/inbox" && pathname.startsWith("/tickets/"));
         return (
           <Link
             key={href}
@@ -82,7 +87,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {nav("horizontal")}
           </div>
         </header>
-        <main className="mx-auto w-full max-w-5xl flex-1 p-4 md:p-8">{children}</main>
+        <main className={cn("mx-auto w-full flex-1 p-4 md:p-8", wide ? "max-w-7xl" : "max-w-5xl")}>
+          {children}
+        </main>
       </div>
     </div>
   );

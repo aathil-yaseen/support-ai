@@ -57,6 +57,10 @@ class Settings(BaseSettings):
 
     rate_limit_enabled: bool = True
 
+    # Files: local disk storage (an S3-compatible backend is added for production deploys).
+    file_storage_dir: str = "var/files"
+    max_upload_mb: int = Field(default=15, ge=1, le=100)
+
     @property
     def is_production(self) -> bool:
         return self.app_env == "production"

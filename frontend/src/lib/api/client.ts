@@ -102,6 +102,18 @@ async function authFetch(request: Request): Promise<Response> {
 
 export const api = createClient<paths>({ baseUrl: "", fetch: authFetch });
 
+/** A fetch with the session's access token (and refresh on expiry), for uploads and downloads. */
+export function authorizedFetch(path: string, init?: RequestInit): Promise<Response> {
+  return authFetch(new Request(path, init));
+}
+
+/** Throw an ApiError for a failed raw response. */
+export async function ensureOk(response: Response): Promise<Response> {
+  if (response.ok) return response;
+  const problem = (await response.json().catch(() => ({}))) as Problem;
+  throw new ApiError(response.status, problem);
+}
+
 /** Unwrap an openapi-fetch result: return data or throw an ApiError. */
 export async function call<T>(
   promise: Promise<{ data?: T; error?: unknown; response: Response }>,

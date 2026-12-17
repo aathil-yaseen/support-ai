@@ -12,7 +12,10 @@ from supportai.audit import models as _audit_models  # noqa: F401  (register tab
 from supportai.auth import models as _auth_models  # noqa: F401
 from supportai.core.config import get_settings
 from supportai.core.db import Base
+from supportai.customers import models as _customer_models  # noqa: F401
+from supportai.files import models as _file_models  # noqa: F401
 from supportai.orgs import models as _org_models  # noqa: F401
+from supportai.tickets import models as _ticket_models  # noqa: F401
 
 config = context.config
 if config.config_file_name is not None:

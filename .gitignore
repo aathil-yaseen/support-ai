@@ -53,3 +53,5 @@ Thumbs.db
 .agents/
 .claude/
 .windsurf/
+# Local file storage (uploaded attachments)
+backend/var/
