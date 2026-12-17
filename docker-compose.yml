@@ -1,0 +1,80 @@
+# Local development stack: everything SupportAI needs, one command.
+#   docker compose up --build
+# Web app: http://localhost:3000   API docs: http://localhost:3000/api/docs
+# Test inbox (password reset and invitation emails): http://localhost:8025
+
+x-backend-env: &backend-env
+  APP_ENV: development
+  DATABASE_URL: postgresql+asyncpg://supportai_app:supportai_app_local@postgres:5432/supportai_v2
+  MIGRATION_DATABASE_URL: postgresql+asyncpg://supportai_owner:supportai_owner_local@postgres:5432/supportai_v2
+  REDIS_URL: redis://redis:6379/0
+  WEB_BASE_URL: http://localhost:3000
+  EMAIL_BACKEND: smtp
+  SMTP_HOST: mailpit
+  SMTP_PORT: "1025"
+  JWT_SECRET: ${JWT_SECRET:-local-development-secret-change-me-0123456789}
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./infra/local/setup_local_db.sql:/docker-entrypoint-initdb.d/10-setup.sql:ro
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d supportai_v2"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:8.8-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:v1.35
+    ports: ["8025:8025", "1025:1025"]
+
+  migrate:
+    build: ./backend
+    command: ["alembic", "upgrade", "head"]
+    environment: *backend-env
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    build: ./backend
+    environment: *backend-env
+    ports: ["8000:8000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready')"]
+      interval: 5s
+      retries: 20
+
+  worker:
+    build: ./backend
+    command: ["taskiq", "worker", "supportai.worker.broker:broker", "supportai.worker.tasks"]
+    environment: *backend-env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        BACKEND_URL: http://api:8000
+    ports: ["3000:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  pgdata:
