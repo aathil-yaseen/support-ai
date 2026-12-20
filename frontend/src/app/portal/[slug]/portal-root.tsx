@@ -2,6 +2,9 @@
 
 import { LifeBuoy, MessageCircle } from "lucide-react";
 import Link from "next/link";
+
+import { LogoMark } from "@/components/brand";
+import { PageTransition } from "@/components/motion";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 
@@ -57,11 +60,13 @@ function PortalFrame({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-svh flex-col bg-muted/40">
-      <header className="border-b bg-background">
-        <div className="mx-auto flex h-14 max-w-3xl items-center gap-3 px-4">
+    <div className="ambient flex min-h-svh flex-col">
+      <header className="glass sticky top-0 z-30 border-x-0 border-t-0">
+        <div className="mx-auto flex h-14 max-w-5xl items-center gap-3 px-4">
           <Link href={href()} className="flex min-w-0 items-center gap-2 font-semibold">
-            <LifeBuoy className="size-5 shrink-0 text-primary" aria-hidden />
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[image:var(--ai-gradient)] text-white shadow-[0_4px_12px_-4px_rgb(37_99_235/0.6)]">
+              <LifeBuoy className="size-4" aria-hidden />
+            </span>
             <span className="truncate">{info.name}</span>
             <span className="hidden shrink-0 font-normal text-muted-foreground sm:inline">
               Help center
@@ -100,9 +105,11 @@ function PortalFrame({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       {status === "authenticated" ? <PortalLiveUpdates /> : null}
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">{children}</main>
-      <footer className="py-6 text-center text-xs text-muted-foreground">
-        Powered by SupportAI ·{" "}
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
+        <PageTransition>{children}</PageTransition>
+      </main>
+      <footer className="flex items-center justify-center gap-1.5 py-6 text-xs text-muted-foreground">
+        <LogoMark className="size-4" /> Powered by SupportAI ·{" "}
         <Link href="/privacy" className="hover:underline">
           Privacy
         </Link>

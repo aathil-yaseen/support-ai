@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { ArrowLeft, Search } from "lucide-react";
+import { ArrowLeft, Search, SearchCheck } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -56,6 +56,7 @@ export function SearchPlayground() {
         </Link>
       </div>
       <PageHeader
+        icon={SearchCheck}
         title="Test search"
         description="Ask a question the way a customer would, and see which passages the knowledge base finds and why."
       />

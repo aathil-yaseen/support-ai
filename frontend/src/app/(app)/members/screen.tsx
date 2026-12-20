@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { UserPlus } from "lucide-react";
+import { UserPlus, Users } from "lucide-react";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -64,6 +64,7 @@ export function MembersPage() {
   return (
     <>
       <PageHeader
+        icon={Users}
         title="Members"
         description="People who can work in this workspace."
         actions={

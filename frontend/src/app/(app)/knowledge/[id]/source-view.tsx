@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, RefreshCw, Trash2 } from "lucide-react";
+import { ArrowLeft, FileText, RefreshCw, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -132,6 +132,7 @@ function SourceContent({ source }: { source: SourceDetail }) {
         <BackLink />
       </div>
       <PageHeader
+        icon={FileText}
         title={source.title}
         description={
           <span className="inline-flex flex-wrap items-center gap-2">

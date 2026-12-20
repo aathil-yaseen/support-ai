@@ -1,5 +1,6 @@
 "use client";
 
+import { Gauge } from "lucide-react";
 import { useState } from "react";
 
 import { PageHeader } from "@/components/page-header";
@@ -46,7 +47,7 @@ export function AiUsage() {
   if (!can("audit:read")) {
     return (
       <>
-        <PageHeader title="AI usage" />
+        <PageHeader icon={Gauge} title="AI usage" />
         <Card>
           <CardContent className="text-sm text-muted-foreground">
             Only workspace owners and admins can view AI usage.
@@ -59,6 +60,7 @@ export function AiUsage() {
   return (
     <>
       <PageHeader
+        icon={Gauge}
         title="AI usage"
         description="Every call to Claude is recorded with its tokens, estimated cost and outcome."
         actions={

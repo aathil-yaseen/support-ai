@@ -2,6 +2,7 @@
 
 import { Lock } from "lucide-react";
 
+import { AiOrb } from "@/components/brand/ai-orb";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { errorMessage, type Schemas } from "@/lib/api/client";
@@ -29,23 +30,39 @@ export function Thread({ ticketId }: { ticketId: string }) {
 function Message({ message: m }: { message: Schemas["MessageOut"] }) {
   const internal = m.visibility === "INTERNAL";
   const customer = m.author.type === "CUSTOMER";
+  const ai = m.author.type === "AI";
   return (
     <li
       className={cn(
-        "rounded-xl border p-4",
+        "animate-in fade-in-0 slide-in-from-bottom-1 rounded-2xl border p-4 shadow-[var(--shadow-soft)] duration-300",
         internal && "border-amber-500/40 bg-amber-500/8",
-        customer && "bg-card",
-        !internal && !customer && "bg-primary/5 border-primary/20",
+        customer && "bg-card sm:mr-10",
+        ai && !internal && "ai-card sm:ml-10",
+        !internal && !customer && !ai && "border-primary/20 bg-secondary/60 sm:ml-10",
       )}
     >
       <div className="flex items-center gap-2.5">
-        <Avatar className="size-7">
-          <AvatarFallback className="text-[11px]">{initials(m.author.name)}</AvatarFallback>
-        </Avatar>
+        {ai ? (
+          <AiOrb size={28} />
+        ) : (
+          <Avatar className="size-7">
+            <AvatarFallback
+              className={cn("text-[11px]", !customer && "bg-primary text-primary-foreground")}
+            >
+              {initials(m.author.name)}
+            </AvatarFallback>
+          </Avatar>
+        )}
         <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
           <span className="truncate text-sm font-medium">{m.author.name}</span>
           <span className="text-xs text-muted-foreground">
-            {customer ? "Customer" : internal ? "Internal note" : "Reply"}
+            {customer
+              ? "Customer"
+              : internal
+                ? "Internal note"
+                : ai
+                  ? "AI-generated reply"
+                  : "Reply"}
           </span>
         </div>
         {internal ? (

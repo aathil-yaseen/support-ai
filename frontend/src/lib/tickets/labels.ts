@@ -18,6 +18,14 @@ export const PRIORITY_LABELS: Record<TicketPriority, string> = {
   CRITICAL: "Critical",
 };
 
+/** One blue ramp, light to dark, so priority reads as magnitude in charts. */
+export const PRIORITY_COLORS: Record<TicketPriority, string> = {
+  LOW: "#bfdbfe",
+  MEDIUM: "#60a5fa",
+  HIGH: "#2563eb",
+  CRITICAL: "#1e3a8a",
+};
+
 export const PRIORITIES: TicketPriority[] = ["LOW", "MEDIUM", "HIGH", "CRITICAL"];
 export const ACTIVE_STATUSES: TicketStatus[] = ["OPEN", "IN_PROGRESS", "WAITING_FOR_CUSTOMER"];
 

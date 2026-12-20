@@ -22,7 +22,7 @@ export function DraftPanel({
   const draft = useDraftReply(ticketId);
 
   return (
-    <div className="mb-3 space-y-3 rounded-lg border bg-muted/40 p-3 text-sm">
+    <div className="ai-card mb-3 space-y-3 rounded-xl border p-3 text-sm">
       <div className="flex items-center justify-between gap-2">
         <p className="flex items-center gap-1.5 font-medium">
           <Sparkles className="size-4" aria-hidden /> Draft a reply with AI
@@ -75,7 +75,7 @@ function DraftResult({ draft, onUse }: { draft: Draft; onUse: (text: string) => 
       {draft.warnings.includes("needs_input") ? (
         <Warning>The draft has [Agent: …] notes where it needs information from you.</Warning>
       ) : null}
-      <div className="rounded-md border bg-background p-3 whitespace-pre-wrap">
+      <div className="rounded-lg border bg-card p-3 whitespace-pre-wrap">
         {draft.segments.map((segment, i) => (
           <span key={i}>
             {segment.text}

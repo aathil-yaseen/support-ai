@@ -1,5 +1,6 @@
 "use client";
 
+import { ScrollText } from "lucide-react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 
@@ -33,7 +34,7 @@ export function AuditPage() {
   if (!can("audit:read")) {
     return (
       <>
-        <PageHeader title="Audit log" />
+        <PageHeader icon={ScrollText} title="Audit log" />
         <Card>
           <CardContent className="text-sm text-muted-foreground">
             Only workspace owners and admins can view the audit log.
@@ -76,6 +77,7 @@ function AuditLog() {
   return (
     <>
       <PageHeader
+        icon={ScrollText}
         title="Audit log"
         description="A permanent record of security and administrative activity."
         actions={

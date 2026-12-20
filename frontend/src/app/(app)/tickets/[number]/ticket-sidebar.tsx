@@ -34,7 +34,10 @@ const TAG_RE = /^[a-z0-9][a-z0-9 _-]*$/;
 
 export function TicketSidebar({ ticket, readOnly }: { ticket: Ticket; readOnly: boolean }) {
   return (
-    <aside className="space-y-4" aria-label="Ticket details">
+    <aside
+      className="space-y-4 lg:sticky lg:top-20 lg:max-h-[calc(100svh-6rem)] lg:self-start lg:overflow-y-auto lg:pr-1"
+      aria-label="Ticket details"
+    >
       <Card size="sm">
         <CardContent className="space-y-3">
           <Properties ticket={ticket} readOnly={readOnly} />

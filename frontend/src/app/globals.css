@@ -48,73 +48,90 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* SupportAI design tokens. Light first: cloud-white canvas, white surfaces, blue accents.
+   Text pairs are checked for WCAG AA: foreground 14:1, muted 5:1 on ice blue, primary 5.2:1. */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.52 0.13 158);
-  --primary-foreground: oklch(0.99 0.01 158);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.53 0 0); /* 4.8:1 on --muted, 5.2:1 on white (WCAG AA) */
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.66 0.12 158);
-  --chart-1: oklch(0.56 0.13 158);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.56 0.13 158);
-  --sidebar-primary-foreground: oklch(0.99 0.01 158);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.66 0.12 158);
+  --background: #f8fbff; /* cloud white canvas */
+  --foreground: #102a43; /* deep navy */
+  --card: #ffffff;
+  --card-foreground: #102a43;
+  --popover: #ffffff;
+  --popover-foreground: #102a43;
+  --primary: #2563eb; /* electric blue: buttons and links (white text 5.2:1) */
+  --primary-foreground: #ffffff;
+  --secondary: #e0eeff; /* soft blue */
+  --secondary-foreground: #1d4ed8;
+  --muted: #eff6ff; /* ice blue */
+  --muted-foreground: #5b6b81; /* 5:1 on ice blue */
+  --accent: #eff6ff;
+  --accent-foreground: #102a43;
+  --destructive: #dc2626;
+  --border: #dce8f5;
+  --input: #d3e2f3;
+  --ring: #3b82f6; /* primary blue: focus and glow */
+  --chart-1: #2563eb;
+  --chart-2: #60a5fa;
+  --chart-3: #93c5fd;
+  --chart-4: #1e3a8a;
+  --chart-5: #94a3b8;
+  --radius: 0.75rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #102a43;
+  --sidebar-primary: #2563eb;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eff6ff;
+  --sidebar-accent-foreground: #102a43;
+  --sidebar-border: #dce8f5;
+  --sidebar-ring: #3b82f6;
+
+  /* Signature AI light: used sparingly (orb, AI content, focus glow). */
+  --ai-1: #38bdf8;
+  --ai-2: #3b82f6;
+  --ai-3: #6366f1;
+  --ai-gradient: linear-gradient(135deg, var(--ai-1), var(--ai-2) 50%, var(--ai-3));
+  --ai-surface: linear-gradient(180deg, #f5f9ff, #eef4ff);
+  --glow: 0 0 0 1px rgb(59 130 246 / 0.18), 0 8px 30px -12px rgb(37 99 235 / 0.35);
+  --shadow-soft: 0 1px 2px rgb(16 42 67 / 0.04), 0 4px 16px -6px rgb(16 42 67 / 0.08);
+  --shadow-lift: 0 2px 4px rgb(16 42 67 / 0.04), 0 16px 40px -16px rgb(16 42 67 / 0.18);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.72 0.14 158);
-  --primary-foreground: oklch(0.2 0.04 158);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.6 0.12 158);
-  --chart-1: oklch(0.72 0.14 158);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.72 0.14 158);
-  --sidebar-primary-foreground: oklch(0.2 0.04 158);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.6 0.12 158);
+  --background: #0b1424;
+  --foreground: #e6eef8;
+  --card: #101d33;
+  --card-foreground: #e6eef8;
+  --popover: #13223a;
+  --popover-foreground: #e6eef8;
+  --primary: #60a5fa;
+  --primary-foreground: #0b1424;
+  --secondary: #16294a;
+  --secondary-foreground: #bfdbfe;
+  --muted: #13223a;
+  --muted-foreground: #94a3b8;
+  --accent: #16294a;
+  --accent-foreground: #e6eef8;
+  --destructive: #f87171;
+  --border: rgb(148 180 230 / 0.14);
+  --input: rgb(148 180 230 / 0.2);
+  --ring: #60a5fa;
+  --chart-1: #60a5fa;
+  --chart-2: #93c5fd;
+  --chart-3: #3b82f6;
+  --chart-4: #bfdbfe;
+  --chart-5: #64748b;
+  --sidebar: #0d1a2e;
+  --sidebar-foreground: #e6eef8;
+  --sidebar-primary: #60a5fa;
+  --sidebar-primary-foreground: #0b1424;
+  --sidebar-accent: #16294a;
+  --sidebar-accent-foreground: #e6eef8;
+  --sidebar-border: rgb(148 180 230 / 0.12);
+  --sidebar-ring: #60a5fa;
+  --ai-surface: linear-gradient(180deg, #12223d, #101d33);
+  --glow: 0 0 0 1px rgb(96 165 250 / 0.25), 0 8px 30px -12px rgb(56 189 248 / 0.3);
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px -6px rgb(0 0 0 / 0.4);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 16px 40px -16px rgb(0 0 0 / 0.6);
 }
 
 @layer base {
@@ -123,6 +140,7 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-feature-settings: "cv11", "ss01";
   }
   html {
     @apply font-sans;
@@ -137,4 +155,151 @@
 .dark {
   --series-1: #338ced;
   --series-2: #e76624;
+}
+
+/* --- Materials ----------------------------------------------------------------------------- */
+@utility surface {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-soft);
+}
+@utility glass {
+  background: color-mix(in oklab, var(--card) 72%, transparent);
+  backdrop-filter: blur(14px) saturate(1.4);
+  border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
+}
+/* AI-produced content: tinted surface with a fine gradient edge, so it never reads as human. */
+@utility ai-surface {
+  background:
+    var(--ai-surface) padding-box,
+    linear-gradient(135deg, rgb(56 189 248 / 0.55), rgb(59 130 246 / 0.35), rgb(99 102 241 / 0.55))
+      border-box;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xl);
+}
+@utility text-ai {
+  background: var(--ai-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility lift {
+  transition:
+    transform 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    border-color 180ms var(--ease-out);
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+    border-color: color-mix(in oklab, var(--ring) 35%, var(--border));
+  }
+}
+/* Ambient page light: two soft blue pools behind the content. */
+@utility ambient {
+  background-image:
+    radial-gradient(60rem 30rem at 85% -10%, rgb(59 130 246 / 0.09), transparent 60%),
+    radial-gradient(40rem 24rem at -10% 10%, rgb(56 189 248 / 0.07), transparent 60%);
+}
+
+/* --- Motion -------------------------------------------------------------------------------- */
+@keyframes orb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes orb-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes dash {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(var(--dx, 6px), var(--dy, -8px));
+  }
+}
+@keyframes ping-soft {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+@utility shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--muted) 0%,
+    color-mix(in oklab, var(--muted) 40%, var(--card)) 50%,
+    var(--muted) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes nf-travel {
+  from {
+    stroke-dashoffset: 148;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Unlayered on purpose: beats the card's utility background so AI panels always read as AI. */
+.ai-card {
+  background:
+    var(--ai-surface) padding-box,
+    linear-gradient(135deg, rgb(56 189 248 / 0.6), rgb(59 130 246 / 0.3), rgb(99 102 241 / 0.6))
+      border-box;
+  border-color: transparent;
+  box-shadow: var(--glow);
+}
+
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
 }

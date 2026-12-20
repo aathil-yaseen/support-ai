@@ -1,10 +1,13 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Download, Loader2 } from "lucide-react";
+import { BarChart3, Download, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { AreaTrend } from "@/components/charts/area-trend";
+import { Donut } from "@/components/charts/donut";
+import { Stagger } from "@/components/motion";
 import { PageHeader } from "@/components/page-header";
 import { SimpleSelect } from "@/components/simple-select";
 import { Button } from "@/components/ui/button";
@@ -21,9 +24,7 @@ import {
 import { api, call, errorMessage, type Schemas } from "@/lib/api/client";
 import { useOrgKey } from "@/lib/api/queries";
 import { useAuth } from "@/lib/auth/auth-provider";
-import { PRIORITY_LABELS } from "@/lib/tickets/labels";
-
-import { TrendChart } from "./trend-chart";
+import { PRIORITY_COLORS, PRIORITY_LABELS } from "@/lib/tickets/labels";
 
 type Overview = Schemas["Overview"];
 type Duration = Schemas["Duration"];
@@ -90,6 +91,7 @@ export function AnalyticsView() {
   return (
     <>
       <PageHeader
+        icon={BarChart3}
         title="Analytics"
         description="How support is going: volume, response times, service levels and ratings."
         actions={
@@ -133,7 +135,7 @@ function Dashboard({ o }: { o: Overview }) {
   const ratings = Object.values(o.csat_distribution).reduce((a, b) => a + b, 0);
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <Stagger className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Stat label="New tickets" value={String(o.created)} hint={`${o.resolved} resolved`} />
         <Stat
           label="Open now"
@@ -162,14 +164,14 @@ function Dashboard({ o }: { o: Overview }) {
           value={o.by_channel[0] ? (CHANNELS[o.by_channel[0].key] ?? o.by_channel[0].key) : "—"}
           hint={o.by_channel[0] ? plural(o.by_channel[0].count, "ticket") : "no tickets yet"}
         />
-      </div>
+      </Stagger>
 
       <Card>
         <CardHeader>
           <CardTitle>Tickets per day</CardTitle>
         </CardHeader>
         <CardContent>
-          <TrendChart
+          <AreaTrend
             labels={o.by_day.map((d) => d.day)}
             formatLabel={shortDay}
             series={[
@@ -254,10 +256,13 @@ function Dashboard({ o }: { o: Overview }) {
           </CardHeader>
           <CardContent>
             {o.by_priority.length ? (
-              <Bars
-                rows={o.by_priority.map((c) => ({
-                  label: PRIORITY_LABELS[c.key as keyof typeof PRIORITY_LABELS] ?? c.key,
-                  count: c.count,
+              <Donut
+                centerLabel="tickets"
+                slices={(["CRITICAL", "HIGH", "MEDIUM", "LOW"] as const).map((p) => ({
+                  key: p,
+                  label: PRIORITY_LABELS[p],
+                  color: PRIORITY_COLORS[p],
+                  value: o.by_priority.find((c) => c.key === p)?.count ?? 0,
                 }))}
               />
             ) : (
@@ -312,13 +317,11 @@ function Dashboard({ o }: { o: Overview }) {
 
 function Stat({ label, value, hint }: { label: string; value: string; hint: string }) {
   return (
-    <Card size="sm">
-      <CardContent className="space-y-1">
-        <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="text-2xl font-semibold tabular-nums">{value}</p>
-        <p className="text-xs text-muted-foreground">{hint}</p>
-      </CardContent>
-    </Card>
+    <Stagger.Item className="surface lift h-full space-y-1 p-4">
+      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+      <p className="text-[26px] leading-tight font-semibold tracking-tight tabular-nums">{value}</p>
+      <p className="text-xs text-muted-foreground">{hint}</p>
+    </Stagger.Item>
   );
 }
 
@@ -350,7 +353,7 @@ function Bars({ rows }: { rows: { label: string; count: number }[] }) {
           <span className="truncate text-muted-foreground">{r.label}</span>
           <span className="h-2 rounded-full bg-muted">
             <span
-              className="block h-2 rounded-full"
+              className="block h-2 origin-left rounded-full [animation:grow-x_700ms_var(--ease-out)_both]"
               style={{ width: `${(r.count / max) * 100}%`, background: "var(--series-1)" }}
             />
           </span>

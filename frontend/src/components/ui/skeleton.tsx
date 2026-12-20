@@ -1,10 +1,12 @@
 import { cn } from "cn";
 
-function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
+// A span (display: block) so a placeholder is valid inside text elements such as <p> too.
+function Skeleton({ className, ...props }: React.ComponentProps<"span">) {
   return (
-    <div
+    <span
       data-slot="skeleton"
-      className={cn("animate-pulse rounded-md bg-muted", className)}
+      aria-hidden
+      className={cn("shimmer block rounded-lg", className)}
       {...props}
     />
   );

@@ -94,7 +94,7 @@ export function Composer({ ticket }: { ticket: Schemas["TicketOut"] }) {
   return (
     <form
       className={cn(
-        "rounded-xl border p-3 transition-colors",
+        "sticky bottom-3 z-10 rounded-2xl border bg-card/95 p-3 shadow-[var(--shadow-lift)] backdrop-blur-xl transition-colors focus-within:border-[color-mix(in_oklab,var(--ring)_45%,var(--border))]",
         mode === "INTERNAL" && "border-amber-500/50 bg-amber-500/5",
       )}
       onSubmit={(e) => {

@@ -10,7 +10,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError, errorMessage } from "@/lib/api/client";
 import { useTicketByNumber } from "@/lib/api/queries";
 import { useAuth } from "@/lib/auth/auth-provider";
-import { STATUS_LABELS, STATUS_STYLES, customerName, timeAgo } from "@/lib/tickets/labels";
+import { PriorityIcon, StatusIcon } from "@/components/tickets/ticket-icons";
+import {
+  PRIORITY_LABELS,
+  STATUS_LABELS,
+  STATUS_STYLES,
+  customerName,
+  timeAgo,
+} from "@/lib/tickets/labels";
 import { cn } from "@/lib/utils";
 
 import { Composer } from "./composer";
@@ -54,30 +61,41 @@ export function TicketWorkspace() {
   return (
     <div className="space-y-4">
       <BackLink />
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="text-xl font-semibold tracking-tight break-words">
-            <span className="text-muted-foreground tabular-nums">#{t.number}</span> {t.subject}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {customerName(t.customer)} · opened {timeAgo(t.created_at)}
-          </p>
+      <div className="surface relative overflow-hidden p-5">
+        <div className="absolute inset-0 bg-[radial-gradient(30rem_10rem_at_100%_0%,rgb(59_130_246/0.10),transparent_70%)]" />
+        <div className="relative flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0">
+            <h1 className="text-[22px] leading-snug font-semibold tracking-[-0.015em] break-words">
+              <span className="text-muted-foreground tabular-nums">#{t.number}</span> {t.subject}
+            </h1>
+            <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+              <span>{customerName(t.customer)}</span>
+              <span aria-hidden>·</span>
+              <span>opened {timeAgo(t.created_at)}</span>
+              <span aria-hidden>·</span>
+              <span className="flex items-center gap-1">
+                <PriorityIcon priority={t.priority} className="size-3.5" />
+                {PRIORITY_LABELS[t.priority]}
+              </span>
+            </p>
+          </div>
+          <span
+            className={cn(
+              "flex w-fit shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
+              STATUS_STYLES[t.status],
+            )}
+          >
+            <StatusIcon status={t.status} className="size-3.5" />
+            {STATUS_LABELS[t.status]}
+          </span>
         </div>
-        <span
-          className={cn(
-            "w-fit shrink-0 rounded-full px-2.5 py-1 text-xs font-medium",
-            STATUS_STYLES[t.status],
-          )}
-        >
-          {STATUS_LABELS[t.status]}
-        </span>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="min-w-0 space-y-4">
           <Thread ticketId={t.id} />
           {readOnly ? (
-            <p className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
+            <p className="rounded-2xl border border-dashed p-4 text-center text-sm text-muted-foreground">
               {t.status === "CLOSED"
                 ? "This ticket is closed. Its history is kept read-only."
                 : "You have read-only access to tickets."}

@@ -30,6 +30,7 @@ export function ConversationList() {
   return (
     <>
       <PageHeader
+        icon={MessagesSquare}
         title="AI chats"
         description="What customers asked the AI assistant in the portal, and how it went."
         actions={

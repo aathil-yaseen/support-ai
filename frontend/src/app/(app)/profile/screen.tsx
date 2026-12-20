@@ -1,5 +1,6 @@
 "use client";
 
+import { UserRound } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -27,7 +28,11 @@ import { applyFieldErrors, nameSchema, newPasswordSchema } from "@/lib/validatio
 export function ProfilePage() {
   return (
     <>
-      <PageHeader title="Profile" description="Your personal details and security." />
+      <PageHeader
+        icon={UserRound}
+        title="Profile"
+        description="Your personal details and security."
+      />
       <div className="flex flex-col gap-6">
         <AvailabilityCard />
         <NameCard />

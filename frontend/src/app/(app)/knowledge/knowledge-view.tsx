@@ -68,6 +68,7 @@ export function KnowledgeView() {
   return (
     <>
       <PageHeader
+        icon={BookOpen}
         title="Knowledge base"
         description="Documents, pages and answers your team and the AI assistant can draw on."
         actions={

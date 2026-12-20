@@ -1,10 +1,11 @@
 "use client";
 
-import { Loader2, RefreshCw, Sparkles } from "lucide-react";
+import { Loader2, RefreshCw } from "lucide-react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { AiOrb } from "@/components/brand/ai-orb";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   SENTIMENT_LABELS,
@@ -35,8 +36,8 @@ export function AiCard({ ticket, readOnly }: { ticket: Ticket; readOnly: boolean
     return (
       <Card size="sm">
         <CardHeader>
-          <CardTitle className="flex items-center gap-1.5">
-            <Sparkles className="size-4" aria-hidden /> AI assist
+          <CardTitle className="flex items-center gap-2">
+            <AiOrb size={22} state="off" /> AI assist
           </CardTitle>
         </CardHeader>
         <CardContent className="text-sm text-muted-foreground">
@@ -50,10 +51,14 @@ export function AiCard({ ticket, readOnly }: { ticket: Ticket; readOnly: boolean
   const newTags = (triage?.suggested_tags ?? []).filter((t) => !ticket.tags.includes(t));
 
   return (
-    <Card size="sm">
+    <Card size="sm" className="ai-card">
       <CardHeader>
-        <CardTitle className="flex items-center gap-1.5">
-          <Sparkles className="size-4" aria-hidden /> AI assist
+        <CardTitle className="flex items-center gap-2">
+          <AiOrb
+            size={22}
+            state={retriage.isPending || summarize.isPending ? "thinking" : "idle"}
+          />
+          <span className="text-ai font-semibold">AI assist</span>
         </CardTitle>
         {readOnly ? null : (
           <CardAction>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Settings } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo } from "react";
@@ -68,6 +69,7 @@ export function SettingsPage() {
   return (
     <>
       <PageHeader
+        icon={Settings}
         title="Settings"
         description="Workspace details for everyone in this workspace."
       />
