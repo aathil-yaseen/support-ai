@@ -254,7 +254,7 @@ operational simplicity for a portfolio demo.
 
 | v1 part | Fate |
 |---|---|
-| `backend/` (NestJS + Prisma) | Replaced by the FastAPI backend. Kept in git history (`master` branch). Domain rules (roles, statuses, priorities, ownership checks, validation limits) are carried into v2. |
+| `backend/` (NestJS + Prisma) | Replaced by the FastAPI backend. Kept in git history (commit `69d788e`, the last v1 commit). Domain rules (roles, statuses, priorities, ownership checks, validation limits) are carried into v2. |
 | `ai-service/` | Removed. Its keyword rules are replaced by real LLM features; the embedding role moves into `ai/retrieval`. |
 | `frontend/` | Rebuilt on a component architecture with a typed API client. The green brand identity is kept as the starting point for the design system. |
 | Screenshots, README | Replaced in Phase 7 with screenshots of v2 and a README that only claims what exists. |

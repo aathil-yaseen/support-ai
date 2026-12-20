@@ -4,7 +4,7 @@ AI-powered customer support and ticket management for small support teams: a sha
 a knowledge base the AI answers from (with citations), and AI help for agents that is measured,
 not assumed.
 
-> **Status: v2 rewrite in progress (branch `v2`).** Milestone **M1 Foundation** is complete
+> **Status: v2, a full rewrite.** Milestone **M1 Foundation** is complete
 > (multi-tenant workspaces, secure authentication, team invitations, roles, audit log, app shell),
 > and so is **M2 Tickets** (shared inbox, ticket workspace, SLA targets, routing, live updates,
 > email notifications and the customer portal with ratings), and so is **M3 Knowledge base**
@@ -16,7 +16,7 @@ not assumed.
 > dashboard and a CSV export. **M6** adds a demo seed, Playwright end-to-end tests with
 > accessibility checks, and a production Docker setup; it is **not deployed** yet (see the
 > [roadmap](docs/architecture/README.md#implementation-roadmap)). The original v1 (NestJS +
-> separate Python AI service) is on the `master` branch.
+> separate Python AI service) is kept in the git history (commit `69d788e`).
 
 ## What works today (M1 to M6)
 
