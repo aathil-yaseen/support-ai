@@ -28,9 +28,11 @@ export function PortalTicketPage() {
   const number = Number(useParams<{ number: string }>().number);
   const ticket = useMyTicket(number);
 
-  if (ticket.isPending) return <Skeleton className="h-64 w-full" />;
-  if (ticket.isError) {
-    const missing = ticket.error instanceof ApiError && ticket.error.status === 404;
+  // A number that cannot be a request never loads (the query stays off), so say so at once.
+  const invalid = !Number.isInteger(number) || number < 1;
+  if (ticket.isPending && !invalid) return <Skeleton className="h-64 w-full" />;
+  if (invalid || !ticket.data) {
+    const missing = invalid || (ticket.error instanceof ApiError && ticket.error.status === 404);
     return (
       <div className="space-y-2 py-12 text-center">
         <p className="font-medium">{missing ? "Request not found" : errorMessage(ticket.error)}</p>

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CONVERSATION_STATUS, useConversation } from "@/lib/ai/conversations";
-import { errorMessage } from "@/lib/api/client";
+import { ApiError, errorMessage } from "@/lib/api/client";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -38,9 +38,15 @@ export function ConversationView() {
       {chat.isPending ? (
         <Skeleton className="h-64 w-full" />
       ) : chat.isError ? (
-        <Alert variant="destructive">
-          <AlertDescription>{errorMessage(chat.error)}</AlertDescription>
-        </Alert>
+        chat.error instanceof ApiError && [404, 422].includes(chat.error.status) ? (
+          <Alert>
+            <AlertDescription>This chat does not exist.</AlertDescription>
+          </Alert>
+        ) : (
+          <Alert variant="destructive">
+            <AlertDescription>{errorMessage(chat.error)}</AlertDescription>
+          </Alert>
+        )
       ) : (
         <>
           <div className="flex flex-wrap items-start justify-between gap-2">

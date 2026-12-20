@@ -27,7 +27,6 @@ export const PRIORITY_COLORS: Record<TicketPriority, string> = {
 };
 
 export const PRIORITIES: TicketPriority[] = ["LOW", "MEDIUM", "HIGH", "CRITICAL"];
-export const ACTIVE_STATUSES: TicketStatus[] = ["OPEN", "IN_PROGRESS", "WAITING_FOR_CUSTOMER"];
 
 /** Mirrors the API's state machine (the API enforces it). */
 export const TRANSITIONS: Record<TicketStatus, TicketStatus[]> = {

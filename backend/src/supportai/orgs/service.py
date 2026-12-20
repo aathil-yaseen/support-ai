@@ -15,7 +15,7 @@ from supportai.auth.models import User
 from supportai.auth.service import revoke_user_sessions
 from supportai.core.config import Settings
 from supportai.core.db import utcnow
-from supportai.core.errors import AppError, conflict, forbidden, not_found
+from supportai.core.errors import conflict, forbidden, not_found
 from supportai.core.permissions import GRANTABLE_ROLES, StaffRole
 from supportai.core.security import hash_token, new_opaque_token
 from supportai.notifications.email import invitation_email
@@ -262,10 +262,3 @@ async def revoke_invitation(
             meta=meta,
         )
         await db.commit()
-
-
-def ensure_role_value(role: str) -> StaffRole:
-    try:
-        return StaffRole(role)
-    except ValueError as exc:
-        raise AppError(422, "validation_error", "Unknown role") from exc

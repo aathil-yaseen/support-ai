@@ -1,3 +1,7 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Data Deletion" };
+
 export default function DataDeletionPage() {
   return (
     <main className="min-h-screen bg-background px-6 py-12 text-foreground">
@@ -13,17 +17,8 @@ export default function DataDeletionPage() {
 
             <p>
               If you would like to request deletion of your SupportAI account or personal
-              information, please contact the SupportAI team and provide the email address or phone
-              number associated with your account.
-            </p>
-          </div>
-
-          <div>
-            <h2 className="mb-2 text-2xl font-semibold">WhatsApp Users</h2>
-
-            <p>
-              If you have contacted SupportAI through WhatsApp, you may request deletion of
-              information associated with your WhatsApp phone number and support conversations.
+              information, please contact the SupportAI team and provide the email address
+              associated with your account.
             </p>
           </div>
 
@@ -42,7 +37,7 @@ export default function DataDeletionPage() {
 
             <p>
               To request data deletion, contact the SupportAI team with your registered email
-              address or WhatsApp phone number.
+              address.
             </p>
           </div>
         </section>

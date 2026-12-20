@@ -20,7 +20,8 @@ ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 RUN addgroup -S nodejs -g 1001 && adduser -S nextjs -u 1001 -G nodejs
 COPY --from=build --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=build --chown=nextjs:nodejs /app/.next/static ./.next/static
-COPY --from=build --chown=nextjs:nodejs /app/public ./public
+# No public/ folder: the app serves no static files outside .next (the favicon is in src/app).
+# Add `COPY --from=build /app/public ./public` here if one is ever added.
 USER nextjs
 EXPOSE 3000
 CMD ["node", "server.js"]

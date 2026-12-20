@@ -1,9 +1,13 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Privacy Policy" };
+
 export default function PrivacyPolicyPage() {
   return (
     <main className="min-h-screen bg-background px-6 py-12 text-foreground">
       <div className="mx-auto max-w-4xl">
         <h1 className="mb-2 text-4xl font-bold">Privacy Policy</h1>
-        <p className="mb-8 text-sm text-muted-foreground">Last updated: September 25, 2026</p>
+        <p className="mb-8 text-sm text-muted-foreground">Last updated: December 21, 2026</p>
 
         <section className="space-y-6">
           <div>
@@ -18,7 +22,8 @@ export default function PrivacyPolicyPage() {
             <h2 className="mb-2 text-2xl font-semibold">2. Information We Collect</h2>
             <p>
               Depending on how you use SupportAI, we may collect information such as your name,
-              email address, phone number, support messages, and ticket information.
+              email address, phone number, support messages, ticket information, uploaded files,
+              and, for security, the IP address and browser of account actions in the audit log.
             </p>
           </div>
 
@@ -32,11 +37,11 @@ export default function PrivacyPolicyPage() {
           </div>
 
           <div>
-            <h2 className="mb-2 text-2xl font-semibold">4. WhatsApp Communication</h2>
+            <h2 className="mb-2 text-2xl font-semibold">4. AI Processing</h2>
             <p>
-              If you contact SupportAI through WhatsApp, your phone number and messages may be
-              processed to identify your support request, create or update a support ticket, and
-              provide an automated response.
+              When a workspace has AI features turned on, the text of tickets, chat messages and
+              matching help articles is sent to OpenAI to triage requests, write summaries and reply
+              drafts, and answer chat questions. If AI features are off, nothing is sent.
             </p>
           </div>
 

@@ -1,9 +1,13 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Terms of Service" };
+
 export default function TermsPage() {
   return (
     <main className="min-h-screen bg-background px-6 py-12 text-foreground">
       <div className="mx-auto max-w-4xl">
         <h1 className="mb-2 text-4xl font-bold">Terms of Service</h1>
-        <p className="mb-8 text-sm text-muted-foreground">Last updated: September 25, 2026</p>
+        <p className="mb-8 text-sm text-muted-foreground">Last updated: December 21, 2026</p>
 
         <section className="space-y-6">
           <div>
@@ -23,10 +27,11 @@ export default function TermsPage() {
           </div>
 
           <div>
-            <h2 className="mb-2 text-2xl font-semibold">3. WhatsApp Support</h2>
+            <h2 className="mb-2 text-2xl font-semibold">3. Customer Portal</h2>
             <p>
-              Users may communicate with SupportAI through WhatsApp where available. Messages may be
-              processed to provide support and manage related support tickets.
+              Customers can send requests, follow their replies and rate answers in a
+              workspace&apos;s customer portal. Messages are processed to provide support and manage
+              the related tickets.
             </p>
           </div>
 

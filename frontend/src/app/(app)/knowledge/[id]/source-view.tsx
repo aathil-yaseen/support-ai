@@ -53,7 +53,8 @@ export function SourceView() {
     );
   }
   if (source.isError) {
-    const missing = source.error instanceof ApiError && source.error.status === 404;
+    // 422: the id in the address is not a valid id, so there is no such source either.
+    const missing = source.error instanceof ApiError && [404, 422].includes(source.error.status);
     return (
       <div className="space-y-4">
         <BackLink />
