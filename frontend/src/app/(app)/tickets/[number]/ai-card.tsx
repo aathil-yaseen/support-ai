@@ -41,7 +41,7 @@ export function AiCard({ ticket, readOnly }: { ticket: Ticket; readOnly: boolean
           </CardTitle>
         </CardHeader>
         <CardContent className="text-sm text-muted-foreground">
-          AI is off: no Anthropic API key is set on the server. Similar tickets still work.
+          AI is off: no OpenAI API key is set on the server. Similar tickets still work.
         </CardContent>
       </Card>
     );

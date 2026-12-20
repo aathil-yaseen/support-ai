@@ -48,7 +48,7 @@ flowchart LR
     FS[(File storage<br/>local disk / S3-compatible)]
   end
 
-  LLM[Anthropic Claude API]
+  LLM[OpenAI API]
   SMTP[SMTP provider<br/>Mailpit in dev]
   OTEL[OTel collector<br/>optional]
 
@@ -72,7 +72,7 @@ flowchart LR
 | **PostgreSQL 18 + pgvector** | Single source of truth: relational data, vector embeddings (HNSW), and full-text search (`tsvector`). Row-level security for tenant isolation. |
 | **Redis** | Taskiq broker and result backend, pub/sub to fan out WebSocket events across API replicas, rate-limit counters, short-lived caches. Redis holds nothing that cannot be rebuilt. |
 | **File storage** | Ticket attachments and uploaded knowledge files. `LocalStorage` in development, `S3Storage` (any S3-compatible service) in production, behind one interface. |
-| **Anthropic Claude API** | LLM for triage, summaries, reply drafts, chatbot, and the evaluation judge. Accessed only through the backend's `ai.llm` module. |
+| **OpenAI API** | LLM for triage, summaries, reply drafts and the chatbot (see ADR-011). Accessed only through the backend's `ai.llm` module. |
 
 ---
 
@@ -197,7 +197,7 @@ lock files. Majors listed here were checked in December 2026.
 | Database | PostgreSQL 18 + pgvector | `uuidv7()` built into PG18; HNSW indexes; RLS. |
 | Queue | Taskiq + taskiq-redis | Async-native and actively maintained (arq is maintenance-only). |
 | Cache / pub-sub | Redis 7+ | |
-| LLM SDK | `anthropic` (official Python SDK, async client) | No LangChain/LlamaIndex, see decisions. |
+| LLM SDK | `openai` (official Python SDK, async client; was `anthropic`, see ADR-011) | No LangChain/LlamaIndex, see decisions. |
 | Embeddings / rerank | fastembed (ONNX, no PyTorch) | Default candidates: `BAAI/bge-small-en-v1.5` (384-d) and a MiniLM/BGE cross-encoder. Final pick by retrieval eval in Phase 5. |
 | Document parsing | pypdf, python-docx, stdlib csv, trafilatura (URLs) | All permissively licensed. |
 | Auth crypto | argon2-cffi (Argon2id), PyJWT | |

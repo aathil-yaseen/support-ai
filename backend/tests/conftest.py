@@ -25,7 +25,7 @@ os.environ["EMBEDDING_BACKEND"] = "hashing"
 os.environ["RERANK_MODEL"] = ""  # re-ranking is tested with a stand-in passed in directly
 os.environ["SEARCH_MIN_SIMILARITY"] = "0.3"  # the bag-of-words test embedder scores lower
 os.environ["SIMILAR_TICKET_MIN_SIMILARITY"] = "0.4"
-os.environ["ANTHROPIC_API_KEY"] = ""  # tests never call Claude; AI tests use a stand-in
+os.environ["OPENAI_API_KEY"] = ""  # tests never call OpenAI; AI tests use a stand-in
 os.environ["LOG_LEVEL"] = "WARNING"
 os.environ["REFRESH_REUSE_GRACE_SECONDS"] = "0"
 os.environ["FILE_STORAGE_DIR"] = tempfile.mkdtemp(prefix="supportai-files-")

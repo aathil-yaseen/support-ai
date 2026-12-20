@@ -58,7 +58,7 @@ second implementation of its provider interface.
 
 ---
 
-## ADR-004: Claude models per feature, configurable
+## ADR-004: Claude models per feature, configurable (superseded by ADR-011)
 
 **Status:** Accepted
 
@@ -157,3 +157,26 @@ plus an iframe served by the web app.
 **Consequences.** + Same-origin cookies, no CORS complexity for the main app; the widget is
 isolated from host-page CSS/JS and restricted by `frame-ancestors`. − The web tier sits in the
 API request path, so it must be deployed close to the API.
+
+---
+
+## ADR-011: OpenAI instead of Claude as the model provider
+
+**Status:** Accepted (December 2026). Supersedes the provider choice in ADR-003 and ADR-004.
+
+**Context.** The project owner plans to get an OpenAI API key, not an Anthropic one, so AI
+features would otherwise stay off. One provider keeps the gateway small (ADR-003).
+
+**Decision.** The gateway calls the OpenAI Responses API through the official `openai` Python
+SDK: structured outputs (`responses.parse` with a Pydantic `text_format`), function calling for
+the chat tools, `reasoning.effort` per feature, and `store=False`, so OpenAI keeps no copy of
+the conversation. Every feature defaults to `gpt-6.2-sol`; each model stays an environment
+variable (`gpt-6-luna` is the cheap option for triage). Claude's native citations have no
+equivalent for our own passages, so drafts and chat answers are structured outputs split into
+segments that each list the passages they rely on (passage numbers for drafts, `kb://` ids for
+chat); ids that were never sent are dropped.
+
+**Consequences.** + AI works with the key the owner can get; nothing is stored at OpenAI.
+− Citations are asked for in the output schema and checked, not enforced by the API, so a cited
+passage may not support its sentence as tightly; the AI eval measures this. − No server-side
+fallback when a request is refused: a refusal is recorded and shown as an error.

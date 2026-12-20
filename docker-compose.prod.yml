@@ -22,7 +22,7 @@ x-prod-env: &prod-env
   SMTP_USERNAME: ${SMTP_USERNAME:-}
   SMTP_PASSWORD: ${SMTP_PASSWORD:-}
   # Optional: without a key the app runs with AI features switched off.
-  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  OPENAI_API_KEY: ${OPENAI_API_KEY:-}
 
 services:
   postgres:

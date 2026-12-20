@@ -1,13 +1,18 @@
-"""The customer chat assistant in the portal: a bounded tool loop on the Messages API.
+"""The customer chat assistant in the portal: a bounded tool loop on the Responses API.
 
-Claude decides when to search the help center, look up the customer's requests or hand the
+The model decides when to search the help center, look up the customer's requests or hand the
 chat to a person, but only through the tools below. Every tool acts as the signed-in
 customer: the customer and workspace come from the session, never from the model's input,
 so a prompt injection cannot reach other customers' data or internal articles.
+
+Each stored message row holds Responses API input items: the customer's message, the
+model's output items exactly as returned (reasoning, function calls, the answer) and the tool
+results. Replaying them in order rebuilds the conversation; nothing is kept at OpenAI.
 """
 
 from __future__ import annotations
 
+import json
 import uuid
 from typing import Any
 
@@ -23,6 +28,7 @@ from supportai.ai.models import (
     ConversationRole,
     ConversationStatus,
 )
+from supportai.ai.schemas import ChatOutput
 from supportai.core.config import Settings
 from supportai.core.db import utcnow
 from supportai.core.errors import AppError, not_found
@@ -147,14 +153,19 @@ class ToolContext:
         self.handed_off: Ticket | None = None
 
 
-def _text(text: str) -> list[dict[str, Any]]:
-    return [{"type": "text", "text": text}]
+def _said(role: str, text: str) -> list[dict[str, Any]]:
+    """A plain message as a Responses API input item."""
+    return [{"role": role, "content": text}]
 
 
-async def _search_knowledge(ctx: ToolContext, args: dict[str, Any]) -> list[dict[str, Any]]:
+def _quote(value: str) -> str:
+    return value.replace('"', "'")
+
+
+async def _search_knowledge(ctx: ToolContext, args: dict[str, Any]) -> str:
     query = str(args.get("query", "")).strip()[:500]
     if not query:
-        return _text("The query was empty.")
+        return "The query was empty."
     found = await search(
         ctx.db,
         ctx.principal.org_id,
@@ -169,18 +180,13 @@ async def _search_knowledge(ctx: ToolContext, args: dict[str, Any]) -> list[dict
         ),
     )
     if not found.hits:
-        return _text("No help center article matches this query.")
-    blocks = []
+        return "No help center article matches this query."
+    passages = []
     for hit in found.hits:
         source = f"kb://{hit.chunk_id}"
-        blocks.append(
-            {
-                "type": "search_result",
-                "source": source,
-                "title": hit.source_title,
-                "content": [{"type": "text", "text": hit.passage()}],
-                "citations": {"enabled": True},
-            }
+        passages.append(
+            f'<passage id="{source}" title="{_quote(hit.source_title)}">\n'
+            f"{hit.passage()}\n</passage>"
         )
         ctx.sources.append(
             {
@@ -199,10 +205,10 @@ async def _search_knowledge(ctx: ToolContext, args: dict[str, Any]) -> list[dict
                 "similarity": round(hit.similarity, 4),
             }
         )
-    return blocks
+    return "\n".join(passages)
 
 
-async def _list_my_tickets(ctx: ToolContext, args: dict[str, Any]) -> list[dict[str, Any]]:
+async def _list_my_tickets(ctx: ToolContext, args: dict[str, Any]) -> str:
     rows = list(
         await ctx.db.scalars(
             select(Ticket)
@@ -215,15 +221,15 @@ async def _list_my_tickets(ctx: ToolContext, args: dict[str, Any]) -> list[dict[
         )
     )
     if not rows:
-        return _text("The customer has no support requests yet.")
+        return "The customer has no support requests yet."
     lines = [
         f"#{t.number}: {t.subject} (status {t.status.value}, last update {t.updated_at:%Y-%m-%d})"
         for t in rows
     ]
-    return _text("\n".join(lines))
+    return "\n".join(lines)
 
 
-async def _get_ticket_status(ctx: ToolContext, args: dict[str, Any]) -> list[dict[str, Any]]:
+async def _get_ticket_status(ctx: ToolContext, args: dict[str, Any]) -> str:
     try:
         number = int(args.get("ticket_number", 0))
     except (TypeError, ValueError):
@@ -236,7 +242,7 @@ async def _get_ticket_status(ctx: ToolContext, args: dict[str, Any]) -> list[dic
         )
     )
     if ticket is None:
-        return _text(f"The customer has no request #{number}.")
+        return f"The customer has no request #{number}."
     reply = await ctx.db.scalar(
         select(TicketMessage)
         .where(
@@ -256,10 +262,10 @@ async def _get_ticket_status(ctx: ToolContext, args: dict[str, Any]) -> list[dic
         text += f"\nLatest reply from the team ({reply.created_at:%Y-%m-%d}):\n{reply.body[:1500]}"
     else:
         text += "\nThe team has not replied yet."
-    return _text(text)
+    return text
 
 
-async def _escalate(ctx: ToolContext, args: dict[str, Any]) -> list[dict[str, Any]]:
+async def _escalate(ctx: ToolContext, args: dict[str, Any]) -> str:
     ticket = await handoff(
         ctx.db,
         ctx.principal,
@@ -269,7 +275,7 @@ async def _escalate(ctx: ToolContext, args: dict[str, Any]) -> list[dict[str, An
         summary=str(args.get("summary", "")),
     )
     ctx.handed_off = ticket
-    return _text(f"Request #{ticket.number} was opened for the support team. The chat has ended.")
+    return f"Request #{ticket.number} was opened for the support team. The chat has ended."
 
 
 TOOLS = {
@@ -330,32 +336,27 @@ async def handoff(
 
 
 def _replay(rows: list[ConversationMessage]) -> list[dict[str, Any]]:
-    return [{"role": r.role.value.lower(), "content": r.content} for r in rows]
+    return [item for r in rows for item in r.content]
 
 
-def _blocks(message: Any) -> list[dict[str, Any]]:
-    # The exact blocks the model returned (thinking included), for an unchanged replay.
-    return [b.model_dump(mode="json", exclude_none=True) for b in message.content]
+def _answer(out: ChatOutput, known: dict[str, dict[str, Any]]) -> tuple[str, list, list]:
+    """Text, cited segments and the sources they cite (numbered in order of first use).
 
-
-def _answer(message: Any, known: dict[str, dict[str, Any]]) -> tuple[str, list, list]:
-    """Text, cited segments and the sources they cite (numbered in order of first use)."""
+    Only ids of passages a search really returned in this chat count as sources.
+    """
     order: list[str] = []
     segments = []
-    for block in message.content:
-        if block.type != "text":
-            continue
+    for segment in out.segments:
         refs: list[int] = []
-        for citation in getattr(block, "citations", None) or []:
-            source = getattr(citation, "source", None)
-            if getattr(citation, "type", None) != "search_result_location" or source not in known:
+        for source in segment.sources:
+            if source not in known:
                 continue
             if source not in order:
                 order.append(source)
             n = order.index(source) + 1
             if n not in refs:
                 refs.append(n)
-        segments.append({"text": block.text, "sources": refs})
+        segments.append({"text": segment.text, "sources": refs})
     text = "".join(s["text"] for s in segments).strip()
     sources = [{"index": i + 1, **known[s]} for i, s in enumerate(order)]
     return text, segments, sources
@@ -402,7 +403,7 @@ async def send(
         added.append(row)
         return row
 
-    add(ConversationRole.USER, _text(text), display_text=text)
+    add(ConversationRole.USER, _said("user", text), display_text=text)
     system = prompts.CHAT_SYSTEM.format(org_name=principal.org.name)
     try:
         for _ in range(MAX_STEPS):
@@ -415,48 +416,62 @@ async def send(
                     model=settings.ai_model_chat,
                     effort="low",
                     max_tokens=MAX_OUTPUT_TOKENS,
-                    system=system,
-                    messages=_replay(history),
+                    instructions=system,
+                    input=_replay(history),
                     tools=list(prompts.CHAT_TOOLS),  # type: ignore[arg-type]
                     conversation_id=conversation.id,
                     retrieval=ctx.retrieval or None,
                 ),
                 settings,
+                output_type=ChatOutput,
             )
-            message = result.message
-            calls = [b for b in message.content if b.type == "tool_use"]
-            if message.stop_reason != "tool_use" or not calls:
-                answer, segments, sources = _answer(message, known)
+            calls = gateway.function_calls(result.response)
+            if not calls:
+                answer, segments, sources = _answer(result.parsed, known)
                 add(
                     ConversationRole.ASSISTANT,
-                    _blocks(message),
+                    gateway.output_items(result.response),
                     display_text=answer or STEP_LIMIT_REPLY,
                     segments=segments,
                     sources=sources,
                 )
                 break
 
-            add(ConversationRole.ASSISTANT, _blocks(message), tools_used=[c.name for c in calls])
+            add(
+                ConversationRole.ASSISTANT,
+                gateway.output_items(result.response),
+                tools_used=[c.name for c in calls],
+            )
             ctx.sources = []
             results = []
             for call in calls:  # few and quick; run in order so they share the session
                 tool = TOOLS.get(call.name)
-                if tool is None or ctx.handed_off is not None:
-                    content = _text("This tool is not available.")
+                try:
+                    args = json.loads(call.arguments or "{}")
+                except json.JSONDecodeError:
+                    args = None
+                if tool is None or ctx.handed_off is not None or not isinstance(args, dict):
+                    output = "This tool is not available."
                 else:
-                    content = await tool(ctx, dict(call.input or {}))
-                results.append({"type": "tool_result", "tool_use_id": call.id, "content": content})
+                    output = await tool(ctx, args)
+                results.append(
+                    {"type": "function_call_output", "call_id": call.call_id, "output": output}
+                )
             add(ConversationRole.USER, results, sources=ctx.sources or None)
             known.update({s["source"]: s for s in ctx.sources})
             if ctx.handed_off is not None:
                 add(
                     ConversationRole.ASSISTANT,
-                    _text(HANDOFF_REPLY.format(number=ctx.handed_off.number)),
+                    _said("assistant", HANDOFF_REPLY.format(number=ctx.handed_off.number)),
                     display_text=HANDOFF_REPLY.format(number=ctx.handed_off.number),
                 )
                 break
         else:
-            add(ConversationRole.ASSISTANT, _text(STEP_LIMIT_REPLY), display_text=STEP_LIMIT_REPLY)
+            add(
+                ConversationRole.ASSISTANT,
+                _said("assistant", STEP_LIMIT_REPLY),
+                display_text=STEP_LIMIT_REPLY,
+            )
     except gateway.AiFailed:
         if ctx.handed_off is None:
             # Leave the history as it was, so the customer can simply send again.

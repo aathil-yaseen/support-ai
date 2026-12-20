@@ -159,7 +159,7 @@ export function HomePage() {
               <p className="text-xs text-muted-foreground">
                 {aiOn
                   ? "Triage, summaries, drafts and portal chat"
-                  : "Add an Anthropic key to turn it on"}
+                  : "Add an OpenAI key to turn it on"}
               </p>
             </div>
           </div>

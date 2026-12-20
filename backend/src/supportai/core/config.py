@@ -80,13 +80,14 @@ class Settings(BaseSettings):
     search_min_similarity: float = Field(default=0.65, ge=0, le=1)
     search_min_rerank_score: float = -9.0
 
-    # AI features (Anthropic Claude). Without an API key every AI feature reports "not
-    # configured" and everything else keeps working. Each feature's model can be changed.
-    anthropic_api_key: SecretStr | None = None
-    ai_model_triage: str = "claude-opus-5-5"
-    ai_model_summary: str = "claude-opus-5-5"
-    ai_model_draft: str = "claude-opus-5-5"
-    ai_model_chat: str = "claude-opus-5-5"
+    # AI features (OpenAI, Responses API). Without an API key every AI feature reports "not
+    # configured" and everything else keeps working. Each feature's model can be changed, for
+    # example to gpt-6-luna for cheap, high-volume triage.
+    openai_api_key: SecretStr | None = None
+    ai_model_triage: str = "gpt-6.2-sol"
+    ai_model_summary: str = "gpt-6.2-sol"
+    ai_model_draft: str = "gpt-6.2-sol"
+    ai_model_chat: str = "gpt-6.2-sol"
     # Tokens one workspace may use per UTC day across all AI features (0 = no limit).
     ai_daily_token_budget: int = Field(default=2_000_000, ge=0)
     ai_timeout_seconds: float = Field(default=90, ge=5, le=600)
@@ -95,7 +96,7 @@ class Settings(BaseSettings):
 
     @property
     def ai_configured(self) -> bool:
-        return bool(self.anthropic_api_key and self.anthropic_api_key.get_secret_value())
+        return bool(self.openai_api_key and self.openai_api_key.get_secret_value())
 
     @property
     def is_production(self) -> bool:

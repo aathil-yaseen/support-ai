@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { type Draft, useDraftReply } from "@/lib/ai/queries";
 import { errorMessage } from "@/lib/api/client";
 
-/** Ask Claude for a reply grounded in the knowledge base, then review it before using it. */
+/** Ask the AI for a reply grounded in the knowledge base, then review it before using it. */
 export function DraftPanel({
   ticketId,
   onUse,

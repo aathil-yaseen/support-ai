@@ -62,7 +62,7 @@ export function AiUsage() {
       <PageHeader
         icon={Gauge}
         title="AI usage"
-        description="Every call to Claude is recorded with its tokens, estimated cost and outcome."
+        description="Every call to the AI model is recorded with its tokens, estimated cost and outcome."
         actions={
           <SimpleSelect
             aria-label="Period"
@@ -82,7 +82,7 @@ export function AiUsage() {
           {!usage.data.configured ? (
             <Card>
               <CardContent className="text-sm text-muted-foreground">
-                AI is off: no Anthropic API key is set on the server, so no calls are made.
+                AI is off: no OpenAI API key is set on the server, so no calls are made.
               </CardContent>
             </Card>
           ) : null}
@@ -170,7 +170,7 @@ export function AiUsage() {
             </Card>
           ) : null}
           <p className="text-xs text-muted-foreground">
-            Costs are estimates from list prices; your Anthropic invoice is the source of truth.
+            Costs are estimates from list prices; your OpenAI invoice is the source of truth.
           </p>
         </div>
       )}

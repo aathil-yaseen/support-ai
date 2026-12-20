@@ -1,14 +1,14 @@
-"""The only way features call Claude.
+"""The only way features call the language model (OpenAI, through the Responses API).
 
 Every call goes through `run()`, which:
 
 1. refuses when AI is not configured or the workspace's daily token budget is used up,
-2. calls the Messages API with the feature's model and effort (adaptive thinking stays on),
-   and the server-side refusal fallback on models that support it,
-3. checks `stop_reason` before reading anything (refusal, truncation),
+2. calls the Responses API with the feature's model and reasoning effort, statelessly
+   (`store=False`: OpenAI keeps no response object to fetch later),
+3. checks for a refusal or a cut-off reply before reading anything,
 4. records an `ai_runs` row (tokens, estimated cost, latency, outcome) whatever happens.
 
-Prompts and replies are not stored, because they contain customer data.
+Prompts and replies are not stored here, because they contain customer data.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any, Protocol
 
-import anthropic
+import openai
 import structlog
 from pydantic import BaseModel, ValidationError
 from sqlalchemy import func, select
@@ -32,45 +32,29 @@ from supportai.core.errors import AppError
 
 log = structlog.get_logger(__name__)
 
-# Models with a server-side refusal fallback: a policy decline is retried on the model
-# Anthropic recommends for that category, inside the same call. Haiku has none.
-FALLBACK_BETA = "server-side-fallback-2026-07-01"
-MODELS_WITH_FALLBACK = {
-    "claude-fable-5-2",
-    "claude-fable-5-1",
-    "claude-opus-5-5",
-    "claude-opus-5",
-    "claude-sonnet-5-5",
+# US$ per million tokens (standard tier, requests up to 272K input tokens): input, cached
+# input, output. From OpenAI's pricing page, December 2026. Used for cost estimates in
+# reports; the invoice from OpenAI is the source of truth.
+PRICES: dict[str, tuple[float, float, float]] = {
+    "gpt-6.3-astra": (8.00, 0.40, 40.00),
+    "gpt-6.2-sol": (2.00, 0.10, 10.00),
+    "gpt-6.1-terra": (1.00, 0.05, 5.00),
+    "gpt-6-luna": (0.10, 0.01, 0.50),
 }
-
-# US$ per million tokens: input, output, cache write (5 minutes), cache read. Used for cost
-# estimates in reports; the invoice from Anthropic is the source of truth.
-PRICES: dict[str, tuple[float, float, float, float]] = {
-    "claude-opus-5-5": (4.0, 20.0, 5.0, 0.20),
-    "claude-opus-5": (5.0, 25.0, 6.25, 0.50),
-    "claude-opus-4-8": (5.0, 25.0, 6.25, 0.50),
-    "claude-sonnet-5-5": (2.0, 10.0, 2.5, 0.10),
-    "claude-haiku-5-5": (0.10, 0.50, 0.125, 0.01),
-}
-
-
-class MessagesApi(Protocol):
-    async def create(self, **kwargs: Any) -> Any: ...
-    async def parse(self, **kwargs: Any) -> Any: ...
 
 
 class LlmClient(Protocol):
-    """The part of `anthropic.AsyncAnthropic` the gateway uses (tests pass a scripted stand-in)."""
+    """The part of `openai.AsyncOpenAI` the gateway uses (tests pass a scripted stand-in)."""
 
     @property
-    def beta(self) -> Any: ...
+    def responses(self) -> Any: ...  # create(...) and parse(...)
 
 
 _client: LlmClient | None = None
 
 
 def install_client(client: LlmClient | None) -> None:
-    """Replace the Claude client (tests only)."""
+    """Replace the OpenAI client (tests only)."""
     global _client
     _client = client
 
@@ -78,8 +62,8 @@ def install_client(client: LlmClient | None) -> None:
 def get_client(settings: Settings) -> LlmClient:
     global _client
     if _client is None:
-        key = settings.anthropic_api_key
-        _client = anthropic.AsyncAnthropic(
+        key = settings.openai_api_key
+        _client = openai.AsyncOpenAI(
             api_key=key.get_secret_value() if key else None,
             timeout=settings.ai_timeout_seconds,
         )
@@ -91,7 +75,7 @@ def not_configured() -> AppError:
         503,
         "ai.not_configured",
         "AI is not configured",
-        "Set ANTHROPIC_API_KEY on the server to use AI features.",
+        "Set OPENAI_API_KEY on the server to use AI features.",
     )
 
 
@@ -119,8 +103,8 @@ class Call:
     model: str
     effort: str
     max_tokens: int
-    system: str
-    messages: list[dict[str, Any]]
+    instructions: str
+    input: list[dict[str, Any]]
     ticket_id: uuid.UUID | None = None
     membership_id: uuid.UUID | None = None
     retrieval: list[dict[str, Any]] | None = None
@@ -131,22 +115,86 @@ class Call:
 @dataclass(slots=True)
 class Result:
     run: AiRun
-    message: Any  # BetaMessage, or ParsedBetaMessage when an output type was given
+    response: Any  # openai Response, or ParsedResponse when an output type was given
     parsed: Any = None
 
 
-def estimate_cost(model: str, usage: Any) -> Decimal:
-    price = PRICES.get(model)
-    if price is None or usage is None:
+@dataclass(slots=True)
+class Tokens:
+    """Usage split so nothing is counted twice: OpenAI's input_tokens includes cached ones."""
+
+    input: int
+    cached: int
+    cache_write: int
+    output: int
+
+    @classmethod
+    def of(cls, usage: Any) -> Tokens:
+        if usage is None:
+            return cls(0, 0, 0, 0)
+        details = getattr(usage, "input_tokens_details", None)
+        cached = getattr(details, "cached_tokens", 0) or 0
+        written = getattr(details, "cache_write_tokens", 0) or 0
+        total_in = usage.input_tokens or 0
+        return cls(
+            input=max(0, total_in - cached - written),
+            cached=cached,
+            cache_write=written,
+            output=usage.output_tokens or 0,  # includes reasoning tokens
+        )
+
+
+def estimate_cost(model: str, tokens: Tokens) -> Decimal:
+    price = _price(model)
+    if price is None:
         return Decimal(0)
-    tokens = (
-        usage.input_tokens or 0,
-        usage.output_tokens or 0,
-        usage.cache_creation_input_tokens or 0,
-        usage.cache_read_input_tokens or 0,
-    )
-    total = sum(n * p for n, p in zip(tokens, price, strict=True)) / 1_000_000
+    in_price, cached_price, out_price = price
+    # Cache writes are billed as ordinary input here (no separate rate is listed).
+    total = (
+        (tokens.input + tokens.cache_write) * in_price
+        + tokens.cached * cached_price
+        + tokens.output * out_price
+    ) / 1_000_000
     return Decimal(str(round(total, 6)))
+
+
+def _price(model: str) -> tuple[float, float, float] | None:
+    # The API reports dated snapshots (gpt-6.2-sol-2026-11-04); price them as their model.
+    for name, price in sorted(PRICES.items(), key=lambda kv: -len(kv[0])):
+        if model == name or model.startswith(f"{name}-"):
+            return price
+    return None
+
+
+def refusal_of(response: Any) -> str | None:
+    """The model's refusal text, if it declined (a `refusal` part in an output message)."""
+    for item in getattr(response, "output", None) or []:
+        if getattr(item, "type", None) != "message":
+            continue
+        for part in getattr(item, "content", None) or []:
+            if getattr(part, "type", None) == "refusal":
+                return getattr(part, "refusal", "") or ""
+    return None
+
+
+def function_calls(response: Any) -> list[Any]:
+    return [i for i in getattr(response, "output", None) or [] if i.type == "function_call"]
+
+
+def output_items(response: Any) -> list[dict[str, Any]]:
+    """The output items as plain dicts, ready to send back as input on the next turn.
+
+    The SDK's parse helper adds `parsed` / `parsed_arguments`; the API does not know them.
+    """
+    items = []
+    for item in getattr(response, "output", None) or []:
+        data = item.model_dump(mode="json", exclude_none=True, by_alias=True)
+        data.pop("parsed_arguments", None)
+        for part in data.get("content", None) or []:
+            if isinstance(part, dict):
+                part.pop("parsed", None)
+        items.append(data)
+    return items
 
 
 async def tokens_used_today(db: AsyncSession, org_id: uuid.UUID) -> int:
@@ -183,21 +231,23 @@ async def run(
     *,
     output_type: type[BaseModel] | None = None,
 ) -> Result:
-    """Call Claude once and record the run. Raises AiFailed when there is no usable result."""
+    """Call the model once and record the run. Raises AiFailed when there is no usable result.
+
+    With `output_type`, the final answer must match it (structured outputs). A reply that
+    calls tools instead is still a success: the caller runs the tools and calls again.
+    """
     await check_available(db, org_id, settings)
     client = get_client(settings)
     request: dict[str, Any] = {
         "model": call.model,
-        "max_tokens": call.max_tokens,
-        "system": call.system,
-        "messages": call.messages,
-        "output_config": {"effort": call.effort},
+        "instructions": call.instructions,
+        "input": call.input,
+        "max_output_tokens": call.max_tokens,
+        "reasoning": {"effort": call.effort},
+        "store": False,
     }
     if call.tools:
         request["tools"] = call.tools
-    if call.model in MODELS_WITH_FALLBACK:
-        request["betas"] = [FALLBACK_BETA]
-        request["fallbacks"] = "default"
 
     record = AiRun(
         org_id=org_id,
@@ -211,46 +261,53 @@ async def run(
         retrieval=call.retrieval,
     )
     started = time.monotonic()
-    message: Any = None
+    response: Any = None
     parsed: Any = None
     detail = "The AI service did not respond. Try again in a moment."
     try:
         if output_type is not None:
-            message = await client.beta.messages.parse(output_format=output_type, **request)
+            response = await client.responses.parse(text_format=output_type, **request)
         else:
-            message = await client.beta.messages.create(**request)
-    except anthropic.APIStatusError as exc:
+            response = await client.responses.create(**request)
+    except openai.APIStatusError as exc:
         record.error_code = f"http_{exc.status_code}"
         record.request_id = exc.request_id
         log.warning("ai.call_failed", feature=call.feature, status=exc.status_code)
-    except anthropic.APIConnectionError as exc:  # includes timeouts
-        record.error_code = "timeout" if isinstance(exc, anthropic.APITimeoutError) else "network"
+    except openai.APIConnectionError as exc:  # includes timeouts
+        record.error_code = "timeout" if isinstance(exc, openai.APITimeoutError) else "network"
         log.warning("ai.call_failed", feature=call.feature, error=record.error_code)
     except (ValidationError, ValueError):
         record.status = AiRunStatus.INVALID_OUTPUT
         detail = "The AI reply was not in the expected format."
     record.latency_ms = int((time.monotonic() - started) * 1000)
 
-    if message is not None:
-        usage = message.usage
-        record.model_served = message.model
-        record.request_id = getattr(message, "_request_id", None)
-        record.input_tokens = usage.input_tokens or 0
-        record.output_tokens = usage.output_tokens or 0
-        record.cache_read_tokens = usage.cache_read_input_tokens or 0
-        record.cache_write_tokens = usage.cache_creation_input_tokens or 0
-        record.cost_usd = estimate_cost(message.model, usage)
-        # Check why the model stopped before reading the content.
-        if message.stop_reason == "refusal":
+    if response is not None:
+        tokens = Tokens.of(response.usage)
+        record.model_served = response.model
+        record.request_id = getattr(response, "_request_id", None)
+        record.input_tokens = tokens.input
+        record.output_tokens = tokens.output
+        record.cache_read_tokens = tokens.cached
+        record.cache_write_tokens = tokens.cache_write
+        record.cost_usd = estimate_cost(response.model, tokens)
+        # Check how the reply ended before reading the content.
+        reason = getattr(response.incomplete_details, "reason", None)
+        if response.status == "incomplete" and reason == "content_filter":
             record.status = AiRunStatus.REFUSAL
-            category = getattr(message.stop_details, "category", None)
-            record.error_code = f"refusal:{category}" if category else "refusal"
+            record.error_code = "refusal:content_filter"
             detail = "The AI declined this request."
-        elif message.stop_reason == "max_tokens":
+        elif response.status == "incomplete":
             record.status = AiRunStatus.TRUNCATED
+            record.error_code = reason
             detail = "The AI reply was too long and was cut off."
-        elif output_type is not None:
-            parsed = getattr(message, "parsed_output", None)
+        elif response.status != "completed":
+            record.error_code = f"status:{response.status}"
+        elif refusal_of(response) is not None:
+            record.status = AiRunStatus.REFUSAL
+            record.error_code = "refusal"
+            detail = "The AI declined this request."
+        elif output_type is not None and not function_calls(response):
+            parsed = getattr(response, "output_parsed", None)
             if parsed is None:
                 record.status = AiRunStatus.INVALID_OUTPUT
                 detail = "The AI reply was not in the expected format."
@@ -271,4 +328,4 @@ async def run(
     )
     if record.status != AiRunStatus.SUCCESS:
         raise AiFailed(record, detail)
-    return Result(run=record, message=message, parsed=parsed)
+    return Result(run=record, response=response, parsed=parsed)

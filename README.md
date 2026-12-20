@@ -11,7 +11,7 @@ not assumed.
 > (imports, indexing, hybrid search, a search playground, article suggestions in the portal and a
 > retrieval eval that gates CI). **M4 AI** is built: triage, summaries, similar tickets, cited
 > reply drafts, a customer chat assistant with tools and handoff, AI usage reporting and an AI
-> eval. It is tested with a stand-in for Claude and **has not yet been run against the real
+> eval. It is tested with a stand-in for OpenAI and **has not yet been run against the real
 > API**, so there are no real AI eval numbers yet. **M5 Analytics** is built: a support
 > dashboard and a CSV export. **M6** adds a demo seed, Playwright end-to-end tests with
 > accessibility checks, and a production Docker setup; it is **not deployed** yet (see the
@@ -104,7 +104,7 @@ not assumed.
   each redirect, and the connection goes to the address that was checked), with time and size
   limits. Uploads are checked by content, not just extension; encrypted PDFs, Word files with
   macros and oversized archives are rejected.
-- **AI for agents (Claude, optional).** With `ANTHROPIC_API_KEY` set on the server:
+- **AI for agents (OpenAI, optional).** With `OPENAI_API_KEY` set on the server:
   - *Triage.* Each new ticket is classified in the background (priority, mood, intent, language,
     one-line summary, urgency signals, suggested tags) using structured outputs, so the reply
     must match a schema. For requests customers sent (they cannot pick a priority), AI sets the
@@ -113,24 +113,26 @@ not assumed.
     suggested; an agent adds them with one click.
   - *Conversation summary* on request, marked as out of date when new messages arrive.
   - *Reply drafts with citations.* The ticket's question is searched in the knowledge base and
-    the passages are sent to Claude as search results with citations turned on, so each cited
-    sentence links to the exact article it came from. Internal articles are marked so the draft
-    does not quote them. The draft warns when no article matched or when it needs information
+    the passages are sent to the model numbered. The reply comes back as structured output, split
+    into parts that each list the passages they rely on, so each cited sentence links to the
+    article it came from; numbers of passages that were not sent are dropped. Internal articles
+    are marked so the draft does not quote them. The draft warns when no article matched or when it needs information
     from the agent (`[Agent: …]` notes). Agents review and edit before sending; nothing is sent
     automatically.
   - *Cost and safety controls.* Every call is logged (`ai_runs`: model, tokens, cost, latency,
     status, the passages used). A daily token budget per workspace stops AI calls when reached.
     Refusals, cut-off replies, invalid output and API errors are recorded and shown as errors,
-    never as a result. Calls use Claude's server-side fallback when a request is refused.
+    never as a result. Calls are stateless (`store=False`): OpenAI keeps no copy of the
+    conversation to fetch later.
   - Without a key, AI features are switched off and say so; nothing pretends to work.
 - **Customer chat assistant (portal).** Signed-in customers can ask an AI assistant. It is a
-  bounded tool loop on the Messages API (at most 4 model calls per message) with four tools:
+  bounded tool loop on the Responses API with function calling (at most 4 model calls per message) with four tools:
   search the public help center (answers carry citations to the articles), list the customer's
   own requests, check one of them, and hand over to a person. Every tool acts as the signed-in
   customer, whatever the model asks for, so it cannot reach other customers' data or internal
   articles. "Talk to a person" works with one click, even without AI, and opens a request with
   the chat transcript attached. The history is replayed to the model exactly as returned
-  (thinking and tool blocks included). Staff can review every chat, with the tools used and
+  (reasoning items and function calls included). Staff can review every chat, with the tools used and
   the sources cited, under **AI chats**.
 - **AI usage** (owners and admins). Calls, failures, tokens, estimated cost and average time
   per feature, today's tokens against the daily budget, and how many chats were answered by AI
@@ -171,7 +173,7 @@ Full design: [docs/architecture](docs/architecture/README.md), including the
 | Knowledge | fastembed (`BAAI/bge-small-en-v1.5`, local ONNX), pypdf, python-docx, trafilatura, httpx |
 | Quality | pytest (unit + integration against real Postgres), ruff, pyright, ESLint, GitHub Actions |
 | Search | pgvector HNSW + PostgreSQL full-text search, reciprocal rank fusion; optional fastembed cross-encoder re-ranker |
-| AI | Anthropic Claude via the official `anthropic` Python SDK (structured outputs, search-result citations, server-side refusal fallback). All features default to `claude-opus-5-5`; each model is an environment variable |
+| AI | OpenAI Responses API via the official `openai` Python SDK (structured outputs, function calling, reasoning effort). All features default to `gpt-6.2-sol`; each model is an environment variable |
 | Testing | Playwright end-to-end tests with axe-core accessibility checks |
 | Planned | Public deployment, real AI eval numbers |
 
@@ -236,8 +238,8 @@ The API loads the same model for search. Turning on re-ranking downloads about 8
 cd backend
 uv run pytest            # unit + integration (needs the local database from step 1)
 uv run pytest -m eval -s # retrieval eval with the real models (downloads them once, ~2 minutes)
-# AI eval against the paid Claude API (about 75 calls), or EVAL_ANTHROPIC_API_KEY=dry-run for free
-EVAL_ANTHROPIC_API_KEY=... uv run pytest -m ai_eval -s
+# AI eval against the paid OpenAI API (about 75 calls), or EVAL_OPENAI_API_KEY=dry-run for free
+EVAL_OPENAI_API_KEY=... uv run pytest -m ai_eval -s
 uv run ruff check . && uv run pyright
 
 cd ../frontend
@@ -264,8 +266,8 @@ ratings), the knowledge base (parsing each file type, chunking, blocked internal
 redirects, versioning, stale jobs, embedding failures, deletion, permissions and isolation), search
 (public-only for customers, exact-term matches, no results for unrelated questions, re-ranking),
 portal suggestions and their recorded outcomes, the AI features against a scripted stand-in for
-Claude that returns real SDK response types (structured triage output, priority rules, refusals,
-API errors, the daily budget, cited drafts, the chat tool loop and history replay, handoff,
+OpenAI that returns real SDK response types (structured triage output, priority rules, refusals,
+cut-off and malformed replies, API errors, the daily budget, cited drafts, the chat tool loop and history replay, handoff,
 customers reaching only their own data, staff review and usage), and a
 check that every API route requires authentication unless it is on an explicit public list.
 Tests use a small deterministic stand-in embedder, so they need no model download; the settings
@@ -283,7 +285,7 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
 It runs in production mode (secure cookies, JSON logs, no API docs), requires every secret
 (database passwords, `JWT_SECRET`, `WEB_BASE_URL`, SMTP settings) and refuses to start when one
 is missing, publishes only the web app on port 3000, and keeps the database and Redis inside the
-compose network. Put an HTTPS reverse proxy in front of port 3000. `ANTHROPIC_API_KEY` is
+compose network. Put an HTTPS reverse proxy in front of port 3000. `OPENAI_API_KEY` is
 optional: without it, the AI features stay off. CI builds both images and validates this file on
 every push. *Not done yet:* an actual public deployment, backups, and storage for uploaded files
 other than a local volume.

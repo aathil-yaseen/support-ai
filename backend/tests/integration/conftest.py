@@ -20,7 +20,7 @@ from supportai.core.config import get_settings
 from supportai.main import create_app
 from supportai.notifications.email import MemoryEmailBackend
 
-from .claude_stub import FakeClaude
+from .openai_stub import FakeOpenAI
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 CSRF = {"X-Requested-With": "supportai"}
@@ -120,10 +120,10 @@ def last_email_link(pattern: str) -> str:
 
 
 @pytest.fixture
-def claude(monkeypatch):
-    """AI configured, with a scripted Claude."""
-    fake = FakeClaude()
-    monkeypatch.setattr(get_settings(), "anthropic_api_key", SecretStr("test-key"))
+def llm(monkeypatch):
+    """AI configured, with a scripted OpenAI."""
+    fake = FakeOpenAI()
+    monkeypatch.setattr(get_settings(), "openai_api_key", SecretStr("test-key"))
     gateway.install_client(fake)  # type: ignore[arg-type]
-    yield fake.messages
+    yield fake.responses
     gateway.install_client(None)

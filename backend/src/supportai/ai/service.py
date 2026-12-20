@@ -19,6 +19,7 @@ from supportai.ai import gateway, prompts
 from supportai.ai.models import AiFeature, TicketInsight
 from supportai.ai.schemas import (
     DraftOut,
+    DraftOutput,
     DraftRequest,
     DraftSegmentOut,
     DraftSourceOut,
@@ -101,8 +102,8 @@ def _thread(messages: list[TicketMessage]) -> str:
     return "\n\n".join(parts)
 
 
-def _text_of(message: Any) -> str:
-    return "".join(b.text for b in message.content if b.type == "text").strip()
+def _user(text: str) -> list[dict[str, Any]]:
+    return [{"role": "user", "content": text}]
 
 
 def _rank(priority: TicketPriority) -> int:
@@ -150,8 +151,8 @@ async def triage(
             model=settings.ai_model_triage,
             effort="low",
             max_tokens=4000,
-            system=prompts.TRIAGE_SYSTEM,
-            messages=[{"role": "user", "content": user}],
+            instructions=prompts.TRIAGE_SYSTEM,
+            input=_user(user),
             ticket_id=ticket.id,
             membership_id=membership_id,
         ),
@@ -274,14 +275,14 @@ async def summarize(
             model=settings.ai_model_summary,
             effort="low",
             max_tokens=4000,
-            system=prompts.SUMMARY_SYSTEM,
-            messages=[{"role": "user", "content": user}],
+            instructions=prompts.SUMMARY_SYSTEM,
+            input=_user(user),
             ticket_id=ticket.id,
             membership_id=principal.membership_id,
         ),
         settings,
     )
-    text, now = _text_of(result.message), utcnow()
+    text, now = result.response.output_text.strip(), utcnow()
     insight = await _insight(db, ticket)
     insight.summary = text
     insight.summary_run_id = result.run.id
@@ -363,17 +364,16 @@ async def similar_tickets(
 # --- Reply drafts ------------------------------------------------------------------------
 
 
-def _search_result_block(hit: Hit) -> dict[str, Any]:
-    title = hit.source_title
-    if hit.visibility == KnowledgeVisibility.INTERNAL:
-        title += " (internal: for the agent, do not quote)"
-    return {
-        "type": "search_result",
-        "source": f"kb://{hit.chunk_id}",
-        "title": title,
-        "content": [{"type": "text", "text": hit.passage()}],
-        "citations": {"enabled": True},
-    }
+def _passages(hits: list[Hit]) -> str:
+    """Knowledge passages, numbered so the draft can cite them as [1], [2], ..."""
+    parts = []
+    for n, hit in enumerate(hits, start=1):
+        title = hit.source_title.replace('"', "'")
+        internal = ' internal="true"' if hit.visibility == KnowledgeVisibility.INTERNAL else ""
+        parts.append(
+            f'<passage number="{n}" title="{title}"{internal}>\n{hit.passage()}\n</passage>'
+        )
+    return "<passages>\n" + "\n".join(parts) + "\n</passages>"
 
 
 async def draft_reply(
@@ -408,7 +408,8 @@ async def draft_reply(
     )
     hits = found.hits
     name = customer.name if customer and customer.name else "the customer"
-    task = [
+    task = [_passages(hits)] if hits else []
+    task += [
         f"<ticket>\nSubject: {ticket.subject}\nCustomer name: {name}\n"
         f"Status: {ticket.status.value}\nPriority: {ticket.priority.value}\n</ticket>",
         f"<conversation>\n{_thread(messages)}\n</conversation>",
@@ -418,8 +419,6 @@ async def draft_reply(
     if body.instruction:
         task.append(f"<agent_instruction>\n{body.instruction}\n</agent_instruction>")
     task.append("Draft the reply to the customer's latest message.")
-    content: list[dict[str, Any]] = [_search_result_block(h) for h in hits]
-    content.append({"type": "text", "text": "\n\n".join(task)})
 
     result = await gateway.run(
         db,
@@ -430,8 +429,8 @@ async def draft_reply(
             model=settings.ai_model_draft,
             effort="medium",
             max_tokens=8000,
-            system=prompts.DRAFT_SYSTEM,
-            messages=[{"role": "user", "content": content}],
+            instructions=prompts.DRAFT_SYSTEM,
+            input=_user("\n\n".join(task)),
             ticket_id=ticket.id,
             membership_id=principal.membership_id,
             retrieval=[
@@ -444,21 +443,15 @@ async def draft_reply(
             ],
         ),
         settings,
+        output_type=DraftOutput,
     )
 
-    by_source = {f"kb://{h.chunk_id}": i for i, h in enumerate(hits)}
+    out: DraftOutput = result.parsed
     segments: list[DraftSegmentOut] = []
-    for block in result.message.content:
-        if block.type != "text":
-            continue
-        refs: list[int] = []
-        for citation in getattr(block, "citations", None) or []:
-            if getattr(citation, "type", None) != "search_result_location":
-                continue
-            index = by_source.get(citation.source, citation.search_result_index)
-            if index is not None and 0 <= index < len(hits) and index + 1 not in refs:
-                refs.append(index + 1)
-        segments.append(DraftSegmentOut(text=block.text, sources=refs))
+    for segment in out.segments:
+        # Keep only numbers of passages that were really sent, each once, in order.
+        refs = list(dict.fromkeys(n for n in segment.sources if 1 <= n <= len(hits)))
+        segments.append(DraftSegmentOut(text=segment.text, sources=refs))
     text = "".join(s.text for s in segments).strip()
 
     warnings: list[Any] = []
@@ -484,5 +477,5 @@ async def draft_reply(
         ],
         warnings=warnings,
         run_id=result.run.id,
-        model=result.message.model,
+        model=result.response.model,
     )

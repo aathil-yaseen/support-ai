@@ -2,6 +2,11 @@
 
 Status: **Proposed (Phase 3)** · LLM: Anthropic Claude (official `anthropic` Python SDK, async)
 
+> **As built (December 2026):** the provider is now OpenAI (Responses API, official `openai`
+> SDK), see [ADR-011](decisions.md#adr-011-openai-instead-of-claude-as-the-model-provider).
+> Claude-specific parts of this plan (search-result citations, refusal fallbacks, model IDs)
+> describe the original design; the citation flow is replaced by structured segments.
+
 This document covers every AI feature: what it does, which model it uses, how it is grounded,
 how it fails safely, and how it is measured. The principle throughout: **AI proposes, rules
 and people decide.** AI output never bypasses authorization, and nothing is sent to a
@@ -24,7 +29,7 @@ optional, later feature).
 | **KB deflection** | Customer typing a new ticket | No LLM: hybrid retrieval only | Suggested public articles | Customers |
 | **Evaluation judge** | Eval runs only | `claude-opus-5-5` | Faithfulness / relevance grades | Developers |
 
-> **As built (M4 pass one):** every feature defaults to `claude-opus-5-5`, and the model
+> **As built (M4 pass one, then ADR-011):** every feature defaults to `gpt-6.2-sol`, and the model
 > columns above are the planned cost-saving choices to compare with the eval, not the defaults.
 > Each is one environment variable away (`AI_MODEL_TRIAGE`, `AI_MODEL_SUMMARY`,
 > `AI_MODEL_DRAFT`). Reply drafts are not streamed yet.
@@ -327,7 +332,7 @@ threshold; the copilot labels drafts low / medium / high.
 
 > **As built (M4):** the retrieval eval (`backend/eval/questions.jsonl`, 50 questions) gates CI.
 > The AI eval (`backend/eval/ai/`: 30 labelled triage tickets, 22 chat cases covering cited
-> answers, abstention and safety) runs on purpose with `EVAL_ANTHROPIC_API_KEY`, using
+> answers, abstention and safety) runs on purpose with `EVAL_OPENAI_API_KEY`, using
 > deterministic checks (labels, cited source, leaked strings) instead of an LLM judge. It fails
 > only on a safety failure until a first baseline exists. Not run against the real API yet.
 

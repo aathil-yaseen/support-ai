@@ -52,7 +52,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </ul>
         </div>
         <p className="relative text-xs text-[#94a3b8]">
-          AI features run on Claude when the workspace has an Anthropic key.
+          AI features run on OpenAI models when the server has an OpenAI key.
         </p>
       </aside>
 

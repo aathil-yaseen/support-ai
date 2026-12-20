@@ -28,6 +28,30 @@ class TriageOutput(BaseModel):
     confidence: Literal["low", "medium", "high"]
 
 
+class DraftSegment(BaseModel):
+    text: str
+    # Numbers of the knowledge passages this text relies on ([1] is the first passage).
+    sources: list[int]
+
+
+class DraftOutput(BaseModel):
+    """A cited reply draft. Segments are joined as they are, so each carries its own spacing."""
+
+    segments: list[DraftSegment]
+
+
+class ChatSegment(BaseModel):
+    text: str
+    # Ids of the help center passages this text relies on, as given by search_knowledge.
+    sources: list[str]
+
+
+class ChatOutput(BaseModel):
+    """The assistant's answer to the customer, with the passages each part relies on."""
+
+    segments: list[ChatSegment]
+
+
 class TriageOut(ResponseModel):
     priority: TicketPriority
     sentiment: str
