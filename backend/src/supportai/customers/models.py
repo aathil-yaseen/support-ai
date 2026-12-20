@@ -26,7 +26,7 @@ class Customer(UUIDPrimaryKey, Timestamps, Base):
     )
 
     org_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"))
-    # Set when the customer has a portal login (customer portal, M2 pass two).
+    # Set when the customer has a portal login (customer portal).
     user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     email: Mapped[str | None] = mapped_column(CITEXT)
     name: Mapped[str | None] = mapped_column(String(100))

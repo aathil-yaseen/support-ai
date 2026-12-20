@@ -13,6 +13,7 @@ x-backend-env: &backend-env
   SMTP_HOST: mailpit
   SMTP_PORT: "1025"
   JWT_SECRET: ${JWT_SECRET:-local-development-secret-change-me-0123456789}
+  OPENAI_API_KEY: ${OPENAI_API_KEY:-} # optional: turns on the AI features
 
 services:
   postgres:

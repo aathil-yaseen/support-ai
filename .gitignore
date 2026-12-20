@@ -49,9 +49,5 @@ Thumbs.db
 # Vercel
 .vercel/
 
-# AI coding assistant files
-.agents/
-.claude/
-.windsurf/
 # Local file storage (uploaded attachments)
 backend/var/

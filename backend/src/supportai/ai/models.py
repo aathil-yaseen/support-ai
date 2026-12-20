@@ -27,7 +27,7 @@ class AiFeature(StrEnum):
 
 class AiRunStatus(StrEnum):
     SUCCESS = "SUCCESS"
-    REFUSAL = "REFUSAL"  # the model (and any fallback model) declined
+    REFUSAL = "REFUSAL"  # the model declined the request
     TRUNCATED = "TRUNCATED"  # stopped at max_tokens
     INVALID_OUTPUT = "INVALID_OUTPUT"
     ERROR = "ERROR"  # API, network or timeout error after the SDK's retries

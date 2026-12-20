@@ -35,7 +35,7 @@ WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'supportai_v2_test')\g
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 ALTER SCHEMA public OWNER TO supportai_owner;
 GRANT USAGE ON SCHEMA public TO supportai_app;
--- pgvector is not a trusted extension, so a superuser creates it (used from milestone M3).
+-- pgvector is not a trusted extension, so a superuser creates it (used for knowledge-base search).
 CREATE EXTENSION IF NOT EXISTS vector;
 
 \connect supportai_v2_test
