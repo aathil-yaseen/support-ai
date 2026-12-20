@@ -1,0 +1,50 @@
+{"q": "how much is the plan for five people", "source": "plans-and-billing.md", "section": "Plans and prices"}
+{"q": "is it cheaper if I pay for a whole year at once", "source": "plans-and-billing.md", "section": "Annual billing"}
+{"q": "what happens when my card is declined for the subscription", "source": "plans-and-billing.md", "section": "Failed subscription payments"}
+{"q": "can I pay my subscription by direct debit", "source": "plans-and-billing.md", "section": "Payment methods for your subscription"}
+{"q": "if I move to a smaller plan when does it start", "source": "plans-and-billing.md", "section": "Changing your plan"}
+{"q": "I paid for a year and want my money back after a week", "source": "refunds-and-cancellation.md", "section": "Refund policy"}
+{"q": "how long until the refund shows on my bank statement", "source": "refunds-and-cancellation.md", "section": "Refund policy"}
+{"q": "you billed me two times this month", "source": "refunds-and-cancellation.md", "section": "Charged by mistake"}
+{"q": "what happens to my data after I stop my subscription", "source": "refunds-and-cancellation.md", "section": "Cancelling your subscription"}
+{"q": "my customer wants their money back, how do I do that", "source": "refunds-and-cancellation.md", "section": "Refunding your own clients"}
+{"q": "I forgot my login password", "source": "account-security.md", "section": "Resetting your password"}
+{"q": "how do I turn on 2FA", "source": "account-security.md", "section": "Two-factor authentication"}
+{"q": "it says my account is locked after too many tries", "source": "account-security.md", "section": "Locked accounts"}
+{"q": "I lost my phone with the authenticator app and the backup codes", "source": "account-security.md", "section": "Lost access to your authenticator"}
+{"q": "can I bill a client in US dollars", "source": "invoices.md", "section": "Currencies"}
+{"q": "send an invoice automatically every month", "source": "invoices.md", "section": "Recurring invoices"}
+{"q": "I made a mistake on an invoice I already sent, can I delete it", "source": "invoices.md", "section": "Credit notes"}
+{"q": "remind clients automatically when payment is late", "source": "invoices.md", "section": "Sending and reminders"}
+{"q": "change the invoice number prefix", "source": "invoices.md", "section": "Creating an invoice"}
+{"q": "let clients pay by card from the invoice", "source": "online-payments.md", "section": "Connecting Stripe"}
+{"q": "a client paid by bank transfer but the invoice is still open", "source": "online-payments.md", "section": "When payments are marked as paid"}
+{"q": "when does the money from card payments reach my bank", "source": "online-payments.md", "section": "Payouts"}
+{"q": "do you take a cut of online payments", "source": "online-payments.md", "section": "Payment fees"}
+{"q": "sync invoices with QuickBooks", "source": "integrations.md", "section": "Accounting software"}
+{"q": "API rate limit", "source": "integrations.md", "section": "REST API"}
+{"q": "how do I check that a webhook really came from you", "source": "integrations.md", "section": "Webhooks"}
+{"q": "how many users can I add on Business and what do extra seats cost", "source": "team-members.md", "section": "Inviting people"}
+{"q": "can a regular member see the reports", "source": "team-members.md", "section": "Roles"}
+{"q": "make my colleague the owner of the account", "source": "team-members.md", "section": "Transferring ownership"}
+{"q": "download all my invoices as PDF", "source": "data-and-privacy.md", "section": "Exporting your data"}
+{"q": "is my data stored in the EU", "source": "data-and-privacy.md", "section": "Where data is stored"}
+{"q": "where is the data processing agreement", "source": "data-and-privacy.md", "section": "GDPR"}
+{"q": "E-1042", "source": "troubleshooting.md", "section": "E-1042"}
+{"q": "error E-2210 when saving", "source": "troubleshooting.md", "section": "E-2210"}
+{"q": "my client says the invoice email never arrived", "source": "troubleshooting.md", "section": "Clients do not receive invoice emails"}
+{"q": "special characters look wrong in the PDF", "source": "troubleshooting.md", "section": "PDF looks different from the preview"}
+{"q": "can I try it before paying", "source": "faq:Do you offer a free trial?"}
+{"q": "discount for charities", "source": "faq:Do you have a discount for non-profits or students?"}
+{"q": "is there an app for my phone", "source": "faq:Is there a mobile app?"}
+{"q": "can invoices be in German", "source": "faq:Can I change the language of my invoices?"}
+{"q": "how much goodwill credit can I give a customer", "source": "faq:When may agents give goodwill credit?", "audience": "staff"}
+{"q": "how much goodwill credit can I give a customer", "source": null, "audience": "customer"}
+{"q": "what is the weather in Paris tomorrow", "source": null}
+{"q": "do you sell electric bikes", "source": null}
+{"q": "how do I bake sourdough bread", "source": null}
+{"q": "who won the football world cup", "source": null}
+{"q": "which header has the webhook signature", "source": "integrations.md", "section": "Webhooks"}
+{"q": "do you support iDEAL", "source": "online-payments.md", "section": "Connecting Stripe"}
+{"q": "where do numbers like TB-2026-0042 come from", "source": "invoices.md", "section": "Creating an invoice"}
+{"q": "SEPA", "source": "plans-and-billing.md", "section": "Payment methods for your subscription"}

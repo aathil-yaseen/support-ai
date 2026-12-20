@@ -19,6 +19,10 @@ export function LiveUpdates() {
   const org = me?.organization.id ?? "none";
 
   function onEvent(event: LiveEvent) {
+    if (event.type === "knowledge.source_status") {
+      void queryClient.invalidateQueries({ queryKey: [org, "knowledge"] });
+      return;
+    }
     const { id, number, by } = event.data;
     void queryClient.invalidateQueries({ queryKey: [org, "tickets"] });
     void queryClient.invalidateQueries({ queryKey: [org, "ticket-counts"] });
@@ -28,6 +32,8 @@ export function LiveUpdates() {
     if (typeof id === "string") {
       void queryClient.invalidateQueries({ queryKey: [org, "ticket-messages", id] });
       void queryClient.invalidateQueries({ queryKey: [org, "ticket-events", id] });
+      void queryClient.invalidateQueries({ queryKey: [org, "ticket-ai", id] });
+      void queryClient.invalidateQueries({ queryKey: [org, "ticket-similar", id] });
     }
 
     if (by && by === me?.membership_id) return; // the user's own change

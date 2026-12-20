@@ -70,6 +70,11 @@ fallback; API failures fall back per feature (see AI pipeline §9).
 **Consequences.** + Cost scales with volume sensibly (high-volume structured work on the cheapest
 model). − Two production models to evaluate. The eval suite is what keeps this honest.
 
+**Amended (M4 pass one).** Until the AI eval exists there is no measurement to justify a cheaper
+model, so every feature defaults to `claude-opus-5-5`. Switching triage or summaries to
+`claude-haiku-5-5` is a one-line environment change, to be made once the eval shows quality
+holds.
+
 ---
 
 ## ADR-005: Local embeddings and reranker via fastembed (ONNX)

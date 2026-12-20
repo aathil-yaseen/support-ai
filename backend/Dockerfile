@@ -11,7 +11,8 @@ COPY src ./src
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev
 
 FROM python:3.13-slim
-RUN useradd --system --uid 10001 --home /app supportai
+RUN useradd --system --uid 10001 --home /app supportai \
+    && mkdir -p /app/var/files /app/var/models && chown -R supportai /app/var
 WORKDIR /app
 COPY --from=build /app/.venv /app/.venv
 COPY src ./src

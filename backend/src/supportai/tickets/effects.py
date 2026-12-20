@@ -34,6 +34,8 @@ class Effects:
     emails: list[Email] = field(default_factory=list)
     # The staff member making the change (membership id), so their own UI can skip the toast.
     by: str | None = None
+    # New tickets to analyze in the background (embedding for similar tickets, AI triage).
+    analyze: list[tuple[str, str]] = field(default_factory=list)
 
     def staff(self, ticket: Ticket, type_: str, **extra: Any) -> None:
         self.events.append(
@@ -50,11 +52,17 @@ class Effects:
         )
 
     async def flush(self, realtime: Realtime | None) -> None:
-        from supportai.worker.tasks import enqueue_email
+        from supportai.worker.tasks import enqueue_analyze, enqueue_email
 
-        emails, events = list(self.emails), list(self.events)
+        emails, events, analyze = list(self.emails), list(self.events), list(self.analyze)
         self.emails.clear()
         self.events.clear()
+        self.analyze.clear()
+        for org_id, ticket_id in analyze:
+            try:
+                await enqueue_analyze(org_id, ticket_id)
+            except Exception:
+                log.exception("ticket.analyze_enqueue_failed", ticket=ticket_id)
         for email in emails:
             try:
                 await enqueue_email(email)

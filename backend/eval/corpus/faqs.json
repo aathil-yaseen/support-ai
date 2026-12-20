@@ -1,0 +1,8 @@
+[
+  {"question": "Do you offer a free trial?", "answer": "Yes. Every plan can be tried free for 30 days, no card needed. At the end of the trial you choose a plan or the account becomes read-only.", "visibility": "PUBLIC"},
+  {"question": "Do you have a discount for non-profits or students?", "answer": "Registered non-profits get 50% off any plan. Send us proof of registration from the email address of your account.", "visibility": "PUBLIC"},
+  {"question": "Is there a mobile app?", "answer": "Yes, Tallowbook has apps for iPhone and Android. You can create and send invoices and see payments; settings and reports are only in the web app.", "visibility": "PUBLIC"},
+  {"question": "Can I change the language of my invoices?", "answer": "Invoices can be written in English, German, French, Spanish, Dutch or Italian. Choose the language per client, and the invoice labels follow it.", "visibility": "PUBLIC"},
+  {"question": "When may agents give goodwill credit?", "answer": "Agents may give up to one free month of credit for outages or our mistakes without approval. Anything above that needs a team lead.", "visibility": "INTERNAL"},
+  {"question": "How do we verify identity before removing two-factor authentication?", "answer": "Ask for the last four digits of the card on file and the date of the last invoice. Never remove 2FA based on an email request alone.", "visibility": "INTERNAL"}
+]

@@ -51,6 +51,10 @@ services:
     build: ./backend
     environment: *backend-env
     ports: ["8000:8000"]
+    volumes: &backend-volumes
+      # Uploaded files and the embedding model cache, shared by the API and the worker.
+      - files:/app/var/files
+      - models:/app/var/models
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
@@ -63,6 +67,7 @@ services:
     build: ./backend
     command: ["taskiq", "worker", "supportai.worker.broker:broker", "supportai.worker.tasks"]
     environment: *backend-env
+    volumes: *backend-volumes
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
@@ -87,3 +92,5 @@ services:
 
 volumes:
   pgdata:
+  files:
+  models:

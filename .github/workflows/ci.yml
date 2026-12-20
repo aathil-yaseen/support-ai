@@ -49,6 +49,13 @@ jobs:
           uv run alembic check
       - name: Tests
         run: uv run pytest -q
+      - name: Cache embedding models
+        uses: actions/cache@v6
+        with:
+          path: backend/var/models
+          key: models-bge-small-en-v1.5-ms-marco-minilm-l6-v2
+      - name: Retrieval eval (quality gate)
+        run: uv run pytest -m eval -q -s
       - name: OpenAPI schema is up to date
         run: |
           uv run python scripts/export_openapi.py ../frontend/openapi.json
@@ -72,3 +79,69 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    services:
+      postgres:
+        image: pgvector/pgvector:pg18
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 3s --health-retries 20
+    env:
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          version: "0.13.17"
+          enable-cache: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Create database roles and databases
+        run: psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f infra/local/setup_local_db.sql
+      - run: uv sync --locked
+        working-directory: backend
+      - name: Cache embedding models
+        uses: actions/cache@v6
+        with:
+          path: backend/var/models
+          key: models-bge-small-en-v1.5-ms-marco-minilm-l6-v2
+      - run: npm ci
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - name: End-to-end and accessibility tests
+        run: npm run test:e2e
+        working-directory: frontend
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: playwright-report
+          path: frontend/playwright-report
+          retention-days: 7
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Production compose file is valid
+        env:
+          SUPPORTAI_APP_PASSWORD: ci-check
+          SUPPORTAI_OWNER_PASSWORD: ci-check
+          POSTGRES_PASSWORD: ci-check
+          WEB_BASE_URL: https://support.example.com
+          JWT_SECRET: ci-check-not-a-real-secret-0123456789abcdef
+          EMAIL_FROM: support@example.com
+          SMTP_HOST: smtp.example.com
+        run: docker compose -f docker-compose.yml -f docker-compose.prod.yml config --quiet
+      - name: Build the API image
+        run: docker build -t supportai-api backend
+      - name: Build the web image
+        run: docker build -t supportai-web frontend

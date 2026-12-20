@@ -32,6 +32,8 @@ from supportai.core.schemas import Page, decode_cursor, encode_cursor
 from supportai.files.models import Attachment
 from supportai.files.router import UPLOAD_DESCRIPTION
 from supportai.files.service import file_response, store_upload
+from supportai.knowledge import suggestions as knowledge_suggestions
+from supportai.knowledge.schemas import SuggestionOut, SuggestRequest
 from supportai.portal import auth
 from supportai.portal.deps import CurrentCustomer, CurrentPortal, CustomerPrincipal
 from supportai.portal.schemas import (
@@ -88,8 +90,8 @@ def _set_cookie(response: Response, settings: Settings, issued: auth.IssuedPorta
 
 
 @router.get("", summary="Public information about a support portal")
-async def portal_info(org: CurrentPortal) -> PortalInfo:
-    return PortalInfo(name=org.name, slug=org.slug)
+async def portal_info(org: CurrentPortal, settings: AppSettings) -> PortalInfo:
+    return PortalInfo(name=org.name, slug=org.slug, chat_enabled=settings.ai_configured)
 
 
 @router.post(
@@ -309,7 +311,45 @@ async def create_my_ticket(
         fx=fx,
         attachment_ids=body.attachment_ids,
     )
+    if body.suggestion_session:
+        await knowledge_suggestions.mark_ticket(
+            db, principal.org_id, principal.customer.id, body.suggestion_session, ticket.id
+        )
     return (await _views(db, [ticket]))[0]
+
+
+@router.post("/suggestions", summary="Help articles that may answer a new request")
+async def suggest_articles(
+    body: SuggestRequest,
+    principal: CurrentCustomer,
+    db: DbSession,
+    settings: AppSettings,
+    limiter: Limiter,
+) -> list[SuggestionOut]:
+    """Public knowledge only. Shown while the customer writes a request, before sending it."""
+    await limiter.hit("portal_suggest", str(principal.customer.id), limit=30, window_seconds=60)
+    return await knowledge_suggestions.suggest(
+        db,
+        settings,
+        org_id=principal.org_id,
+        customer_id=principal.customer.id,
+        query=body.query,
+        session_key=body.session_key,
+    )
+
+
+@router.post(
+    "/suggestions/{session_key}/resolved",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Tell us a suggestion answered your question",
+)
+async def suggestion_resolved(
+    session_key: uuid.UUID, principal: CurrentCustomer, db: DbSession
+) -> None:
+    if not await knowledge_suggestions.mark_resolved(
+        db, principal.org_id, principal.customer.id, session_key
+    ):
+        raise not_found("Suggestions")
 
 
 @router.get("/tickets/{number}", summary="One of your requests")

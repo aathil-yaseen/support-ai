@@ -45,3 +45,50 @@ async def ticket_maintenance() -> None:
     finally:
         await redis.aclose()
         await db.dispose()
+
+
+@broker.task(task_name="ingest_knowledge_source", retry_on_error=True, max_retries=2)
+async def ingest_knowledge_source(org_id: str, source_id: str, revision: int) -> None:
+    """Parse, chunk and embed one knowledge source revision (stale revisions are skipped)."""
+    import uuid
+
+    from supportai.knowledge.embeddings import get_embedder
+    from supportai.knowledge.ingest import ingest_source
+    from supportai.worker.context import resources
+
+    settings = get_settings()
+    await ingest_source(
+        uuid.UUID(org_id),
+        uuid.UUID(source_id),
+        revision,
+        res=resources(),
+        settings=settings,
+        embedder=get_embedder(settings),
+    )
+
+
+async def enqueue_ingest(org_id: object, source_id: object, revision: int) -> None:
+    await ingest_knowledge_source.kiq(str(org_id), str(source_id), revision)
+
+
+@broker.task(task_name="analyze_ticket", retry_on_error=True, max_retries=2)
+async def analyze_ticket(org_id: str, ticket_id: str) -> None:
+    """Embed a new ticket (for similar tickets) and triage it with AI when configured."""
+    import uuid
+
+    from supportai.ai.service import analyze_ticket as run_analysis
+    from supportai.knowledge.embeddings import get_embedder
+    from supportai.worker.context import resources
+
+    settings = get_settings()
+    await run_analysis(
+        uuid.UUID(org_id),
+        uuid.UUID(ticket_id),
+        res=resources(),
+        settings=settings,
+        embedder=get_embedder(settings),
+    )
+
+
+async def enqueue_analyze(org_id: str, ticket_id: str) -> None:
+    await analyze_ticket.kiq(org_id, ticket_id)

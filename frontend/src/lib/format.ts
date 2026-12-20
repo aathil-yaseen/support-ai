@@ -31,6 +31,7 @@ export function formatDate(iso: string) {
 
 /** Human labels for audit actions; unknown actions fall back to the raw code. */
 const AUDIT_LABELS: Record<string, string> = {
+  "analytics.tickets_exported": "Exported tickets as CSV",
   "auth.registered": "Created the workspace",
   "auth.login": "Signed in",
   "auth.logout": "Signed out",
@@ -42,5 +43,8 @@ const AUDIT_LABELS: Record<string, string> = {
   "member.joined": "Joined the workspace",
   "member.updated": "Updated a member",
   "settings.updated": "Updated workspace settings",
+  "knowledge.created": "Added a knowledge source",
+  "knowledge.updated": "Edited a knowledge source",
+  "knowledge.deleted": "Deleted a knowledge source",
 };
 export const auditLabel = (action: string) => AUDIT_LABELS[action] ?? action;

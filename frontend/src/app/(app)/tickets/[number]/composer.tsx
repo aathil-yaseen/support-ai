@@ -1,19 +1,21 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { Loader2, Lock, MessageSquare, Paperclip } from "lucide-react";
+import { Loader2, Lock, MessageSquare, Paperclip, Sparkles } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { SimpleSelect } from "@/components/simple-select";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { useTicketAi } from "@/lib/ai/queries";
 import { api, call, errorMessage, type Schemas } from "@/lib/api/client";
 import { ACCEPTED_FILES, type Attachment, MAX_UPLOAD_BYTES, uploadFile } from "@/lib/tickets/files";
 import { STATUS_LABELS, TRANSITIONS, type TicketStatus } from "@/lib/tickets/labels";
 import { cn } from "@/lib/utils";
 
 import { AttachmentChip } from "./attachment-chip";
+import { DraftPanel } from "./draft-panel";
 import { useTicketInvalidation } from "./use-ticket-actions";
 
 type Mode = "PUBLIC" | "INTERNAL";
@@ -25,8 +27,10 @@ export function Composer({ ticket }: { ticket: Schemas["TicketOut"] }) {
   const [files, setFiles] = useState<Attachment[]>([]);
   const [uploading, setUploading] = useState(0);
   const [nextStatus, setNextStatus] = useState<string>(KEEP);
+  const [drafting, setDrafting] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const invalidate = useTicketInvalidation(ticket.id);
+  const aiConfigured = useTicketAi(ticket.id).data?.configured ?? false;
 
   // A public reply on an open ticket moves it to "In progress" unless another status is chosen.
   const statusOptions = [
@@ -106,6 +110,19 @@ export function Composer({ ticket }: { ticket: Schemas["TicketOut"] }) {
           <Lock aria-hidden /> Internal note
         </ModeButton>
       </div>
+      {drafting && mode === "PUBLIC" ? (
+        <DraftPanel
+          ticketId={ticket.id}
+          onClose={() => setDrafting(false)}
+          onUse={(text) => {
+            if (body.trim() && !window.confirm("Replace what you have written with the draft?")) {
+              return;
+            }
+            setBody(text);
+            setDrafting(false);
+          }}
+        />
+      ) : null}
       <Textarea
         aria-label={mode === "PUBLIC" ? "Reply" : "Internal note"}
         placeholder={
@@ -163,6 +180,11 @@ export function Composer({ ticket }: { ticket: Schemas["TicketOut"] }) {
           >
             <Paperclip aria-hidden /> Attach
           </Button>
+          {aiConfigured && mode === "PUBLIC" && !drafting ? (
+            <Button type="button" variant="ghost" size="sm" onClick={() => setDrafting(true)}>
+              <Sparkles aria-hidden /> Draft with AI
+            </Button>
+          ) : null}
         </div>
         <div className="flex items-center gap-2">
           <SimpleSelect

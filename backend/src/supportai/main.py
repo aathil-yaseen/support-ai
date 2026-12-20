@@ -10,7 +10,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from redis.asyncio import Redis
 from sqlalchemy import text
+from taskiq import InMemoryBroker
 
+from supportai.ai.chat_router import portal_router as chat_portal_router
+from supportai.ai.chat_router import staff_router as chat_staff_router
+from supportai.ai.router import router as ai_router
+from supportai.analytics.router import router as analytics_router
 from supportai.audit.router import router as audit_router
 from supportai.auth.router import router as auth_router
 from supportai.core.config import Settings, get_settings
@@ -21,12 +26,14 @@ from supportai.core.rate_limit import RateLimiter
 from supportai.customers.router import router as customers_router
 from supportai.files.router import router as files_router
 from supportai.files.storage import LocalStorage
+from supportai.knowledge.router import router as knowledge_router
 from supportai.orgs.router import router as orgs_router
 from supportai.portal.router import router as portal_router
 from supportai.realtime.hub import Realtime
 from supportai.realtime.router import router as realtime_router
 from supportai.tickets.router import router as tickets_router
 from supportai.tickets.router import sla_router
+from supportai.worker import context as worker_context
 from supportai.worker.broker import broker
 
 API_PREFIX = "/api/v1"
@@ -46,6 +53,13 @@ def create_app(settings: Settings | None = None, *, redis_client: Redis | None =
         app.state.rate_limiter = RateLimiter(redis, enabled=settings.rate_limit_enabled)
         app.state.storage = LocalStorage(settings.file_storage_dir)
         app.state.realtime = Realtime(redis)
+        if isinstance(broker, InMemoryBroker):
+            # Tasks run in this process: let them share the app's connections.
+            worker_context.install(
+                worker_context.WorkerResources(
+                    db=db, realtime=app.state.realtime, storage=app.state.storage
+                )
+            )
         if not broker.is_worker_process:
             await broker.startup()
         try:
@@ -90,6 +104,11 @@ def create_app(settings: Settings | None = None, *, redis_client: Redis | None =
     api.include_router(sla_router)
     api.include_router(portal_router)
     api.include_router(realtime_router)
+    api.include_router(knowledge_router)
+    api.include_router(ai_router)
+    api.include_router(chat_portal_router)
+    api.include_router(chat_staff_router)
+    api.include_router(analytics_router)
     app.include_router(api)
 
     @app.get("/health/live", tags=["Health"], include_in_schema=False)

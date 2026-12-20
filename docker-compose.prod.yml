@@ -1,0 +1,61 @@
+# Production settings on top of docker-compose.yml, for one server behind an HTTPS proxy:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# Every secret must be provided (for example in a .env file next to this one, never committed);
+# compose refuses to start when one is missing. Only the web app (port 3000) is published:
+# put a TLS-terminating reverse proxy (Caddy, nginx, a cloud load balancer) in front of it.
+# The database and Redis are reachable only inside the compose network, and the test mail
+# inbox is not started.
+
+x-prod-env: &prod-env
+  APP_ENV: production
+  DATABASE_URL: postgresql+asyncpg://supportai_app:${SUPPORTAI_APP_PASSWORD:?set SUPPORTAI_APP_PASSWORD}@postgres:5432/supportai_v2
+  MIGRATION_DATABASE_URL: postgresql+asyncpg://supportai_owner:${SUPPORTAI_OWNER_PASSWORD:?set SUPPORTAI_OWNER_PASSWORD}@postgres:5432/supportai_v2
+  REDIS_URL: redis://redis:6379/0
+  WEB_BASE_URL: ${WEB_BASE_URL:?set WEB_BASE_URL, e.g. https://support.example.com}
+  JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET to a random value of at least 32 characters}
+  EMAIL_BACKEND: smtp
+  EMAIL_FROM: ${EMAIL_FROM:?set EMAIL_FROM}
+  SMTP_HOST: ${SMTP_HOST:?set SMTP_HOST}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
+  SMTP_USERNAME: ${SMTP_USERNAME:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  # Optional: without a key the app runs with AI features switched off.
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+
+services:
+  postgres:
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      # Read by infra/local/setup_local_db.sql when the volume is first created.
+      SUPPORTAI_OWNER_PASSWORD: ${SUPPORTAI_OWNER_PASSWORD}
+      SUPPORTAI_APP_PASSWORD: ${SUPPORTAI_APP_PASSWORD}
+    ports: !reset []
+    restart: unless-stopped
+
+  redis:
+    ports: !reset []
+    restart: unless-stopped
+
+  mailpit:
+    profiles: ["dev"]
+
+  migrate:
+    environment: *prod-env
+
+  api:
+    environment: *prod-env
+    ports: !reset []
+    restart: unless-stopped
+
+  worker:
+    environment: *prod-env
+    restart: unless-stopped
+
+  scheduler:
+    environment: *prod-env
+    restart: unless-stopped
+
+  web:
+    restart: unless-stopped

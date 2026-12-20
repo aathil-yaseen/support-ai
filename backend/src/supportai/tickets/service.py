@@ -569,6 +569,7 @@ async def open_ticket(
     await db.commit()
 
     fx.staff(ticket, "ticket.created", subject=ticket.subject)
+    fx.analyze.append((str(org_id), str(ticket.id)))
     if ticket.assignee_id:
         fx.staff(ticket, "ticket.assigned", assignee_id=str(ticket.assignee_id))
         await email_assignee(
@@ -595,9 +596,20 @@ async def create_ticket(
         if body.customer.email:
             customer = await customers.find_by_email(db, org_id, body.customer.email)
         if customer is None:
-            customer = await customers.create_customer(
-                db, org_id, email=body.customer.email, name=body.customer.name
-            )
+            try:
+                customer = await customers.create_customer(
+                    db, org_id, email=body.customer.email, name=body.customer.name
+                )
+            except AppError as exc:
+                # Another request created this customer a moment ago: use theirs.
+                found = (
+                    await customers.find_by_email(db, org_id, body.customer.email)
+                    if exc.code == "customer.email_taken" and body.customer.email
+                    else None
+                )
+                if found is None:
+                    raise
+                customer = found
     return await open_ticket(
         db,
         org_id=org_id,

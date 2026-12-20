@@ -11,6 +11,7 @@ from supportai.core.schemas import Password, PersonName, RequestModel, ResponseM
 class PortalInfo(ResponseModel):
     name: str
     slug: str
+    chat_enabled: bool = False  # the AI assistant is available (an API key is set)
 
 
 class PortalCustomer(ResponseModel):

@@ -55,12 +55,12 @@
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.56 0.13 158);
+  --primary: oklch(0.52 0.13 158);
   --primary-foreground: oklch(0.99 0.01 158);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted-foreground: oklch(0.53 0 0); /* 4.8:1 on --muted, 5.2:1 on white (WCAG AA) */
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
@@ -127,4 +127,14 @@
   html {
     @apply font-sans;
   }
+}
+
+/* Chart series colors (validated reference palette, slots 1 and 2; dark steps for dark mode). */
+:root {
+  --series-1: #257de0;
+  --series-2: #f47230;
+}
+.dark {
+  --series-1: #338ced;
+  --series-2: #e76624;
 }

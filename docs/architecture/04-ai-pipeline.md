@@ -24,7 +24,12 @@ optional, later feature).
 | **KB deflection** | Customer typing a new ticket | No LLM: hybrid retrieval only | Suggested public articles | Customers |
 | **Evaluation judge** | Eval runs only | `claude-opus-5-5` | Faithfulness / relevance grades | Developers |
 
-Defaults (ADR-004): Haiku 5.5 for high-volume structured tasks, Sonnet 5.5 for drafting and
+> **As built (M4 pass one):** every feature defaults to `claude-opus-5-5`, and the model
+> columns above are the planned cost-saving choices to compare with the eval, not the defaults.
+> Each is one environment variable away (`AI_MODEL_TRIAGE`, `AI_MODEL_SUMMARY`,
+> `AI_MODEL_DRAFT`). Reply drafts are not streamed yet.
+
+Original plan (ADR-004): Haiku 5.5 for high-volume structured tasks, Sonnet 5.5 for drafting and
 chat, and the strongest model only for grading. Every model ID
 is an environment variable (`AI_MODEL_TRIAGE`, `AI_MODEL_DRAFT`, `AI_MODEL_CHAT`,
 `AI_MODEL_JUDGE`), so you can switch any feature to `claude-opus-5-5` and compare the two
@@ -185,6 +190,13 @@ flowchart LR
 
 ## 6. Customer chatbot (agent)
 
+> **As built (M4):** the chat runs in the customer portal for signed-in customers; the anonymous
+> widget is not built yet. Tools: `search_knowledge`, `list_my_tickets`, `get_ticket_status`
+> and `escalate_to_human` (which opens the request directly; customers also have a "Talk to a
+> person" button that needs no AI). Tool definitions use `strict: true`. Answers are not
+> streamed yet, effort is `low`, and long chats end at 30 questions instead of being summarized.
+> Code: `backend/src/supportai/ai/chat.py`.
+
 A bounded agent: Claude decides when to search, answer, or call a tool, but only from a small
 set of tools whose authorization comes from the session, never from model arguments.
 
@@ -312,6 +324,12 @@ threshold; the copilot labels drafts low / medium / high.
 ---
 
 ## 10. Evaluation (`backend/evals`)
+
+> **As built (M4):** the retrieval eval (`backend/eval/questions.jsonl`, 50 questions) gates CI.
+> The AI eval (`backend/eval/ai/`: 30 labelled triage tickets, 22 chat cases covering cited
+> answers, abstention and safety) runs on purpose with `EVAL_ANTHROPIC_API_KEY`, using
+> deterministic checks (labels, cited source, leaked strings) instead of an LLM judge. It fails
+> only on a safety failure until a first baseline exists. Not run against the real API yet.
 
 Datasets are versioned JSONL files built from a demo knowledge base (a fictional SaaS
 company written for this project), plus hand-written tickets. Every number in the README comes

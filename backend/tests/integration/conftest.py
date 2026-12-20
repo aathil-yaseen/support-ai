@@ -11,12 +11,16 @@ from alembic import command
 from alembic.config import Config
 from fakeredis import FakeAsyncRedis
 from httpx import ASGITransport, AsyncClient
+from pydantic import SecretStr
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 
+from supportai.ai import gateway
 from supportai.core.config import get_settings
 from supportai.main import create_app
 from supportai.notifications.email import MemoryEmailBackend
+
+from .claude_stub import FakeClaude
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 CSRF = {"X-Requested-With": "supportai"}
@@ -113,3 +117,13 @@ def last_email_link(pattern: str) -> str:
     match = re.search(pattern, MemoryEmailBackend.outbox[-1].text)
     assert match, MemoryEmailBackend.outbox[-1].text
     return match.group(1)
+
+
+@pytest.fixture
+def claude(monkeypatch):
+    """AI configured, with a scripted Claude."""
+    fake = FakeClaude()
+    monkeypatch.setattr(get_settings(), "anthropic_api_key", SecretStr("test-key"))
+    gateway.install_client(fake)  # type: ignore[arg-type]
+    yield fake.messages
+    gateway.install_client(None)

@@ -54,23 +54,41 @@ export function onSessionChange(listener: SessionListener) {
 
 const CSRF_HEADER = { "X-Requested-With": "supportai" };
 
+const RETRY_DELAYS_MS = [500, 1000, 2000, 4000];
+
+/**
+ * POST to a refresh endpoint and return the new session, or null when the refresh cookie is
+ * missing, expired or revoked. A server error or an unreachable API (for example during a
+ * deploy) is retried for a few seconds first, so a short outage does not sign anyone out.
+ */
+export async function postRefresh<T>(url: string): Promise<T | null> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: CSRF_HEADER,
+        credentials: "same-origin",
+      });
+      if (res.ok) return (await res.json()) as T;
+      if (res.status < 500) return null;
+    } catch {
+      // Network error: retry below.
+    }
+    const delay = RETRY_DELAYS_MS[attempt];
+    if (delay === undefined) return null;
+    await new Promise((resolve) => setTimeout(resolve, delay));
+  }
+}
+
 let refreshInFlight: Promise<Session | null> | null = null;
 
 /** Exchange the refresh cookie for a new session. Concurrent callers share one request. */
 export function refreshSession(): Promise<Session | null> {
   refreshInFlight ??= (async () => {
     try {
-      const res = await fetch("/api/v1/auth/refresh", {
-        method: "POST",
-        headers: CSRF_HEADER,
-        credentials: "same-origin",
-      });
-      const session = res.ok ? ((await res.json()) as Session) : null;
+      const session = await postRefresh<Session>("/api/v1/auth/refresh");
       setSession(session);
       return session;
-    } catch {
-      setSession(null);
-      return null;
     } finally {
       refreshInFlight = null;
     }

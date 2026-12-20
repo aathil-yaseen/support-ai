@@ -62,11 +62,18 @@ def test_access_token_roundtrip_and_tampering():
 
 
 def test_production_refuses_default_secret():
-    prod = {"app_env": "production", "email_backend": "smtp", "cookie_secure": True}
+    prod = {
+        "app_env": "production",
+        "email_backend": "smtp",
+        "cookie_secure": True,
+        "embedding_backend": "fastembed",
+    }
     with pytest.raises(ValueError, match="JWT_SECRET"):
         Settings(**prod)
     with pytest.raises(ValueError, match="memory"):
         Settings(**{**prod, "email_backend": "memory", "jwt_secret": SecretStr("x" * 40)})
+    with pytest.raises(ValueError, match="EMBEDDING_BACKEND"):
+        Settings(**{**prod, "embedding_backend": "hashing", "jwt_secret": SecretStr("x" * 40)})
     Settings(**prod, jwt_secret=SecretStr("x" * 40))
 
 

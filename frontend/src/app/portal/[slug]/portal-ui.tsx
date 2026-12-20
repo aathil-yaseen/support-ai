@@ -66,6 +66,8 @@ export function MessageForm({
   onSubmit,
   children,
   disabled,
+  onBodyChange,
+  beforeActions,
 }: {
   label: string;
   placeholder: string;
@@ -73,6 +75,9 @@ export function MessageForm({
   onSubmit: (body: string, attachmentIds: string[]) => Promise<unknown>;
   children?: React.ReactNode;
   disabled?: boolean;
+  onBodyChange?: (body: string) => void;
+  /** Shown between the text and the send button (for example, suggested articles). */
+  beforeActions?: React.ReactNode;
 }) {
   const transport = usePortalFiles();
   const [body, setBody] = useState("");
@@ -134,7 +139,10 @@ export function MessageForm({
         rows={5}
         maxLength={20000}
         value={body}
-        onChange={(e) => setBody(e.target.value)}
+        onChange={(e) => {
+          setBody(e.target.value);
+          onBodyChange?.(e.target.value);
+        }}
         onKeyDown={(e) => {
           if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
             e.preventDefault();
@@ -159,6 +167,7 @@ export function MessageForm({
           ) : null}
         </div>
       ) : null}
+      {beforeActions}
       <div className="flex items-center gap-2">
         <input
           ref={fileInput}

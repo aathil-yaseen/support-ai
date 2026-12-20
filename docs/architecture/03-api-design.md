@@ -49,7 +49,7 @@ unavailable (e.g. AI provider) with `code: "ai.unavailable"`.
 | Write internal notes, use AI copilot | ✔ | ✔ | ✔ | — |
 | Merge / link tickets | ✔ | ✔ | ✔ | — |
 | Manage knowledge base | ✔ | ✔ | ✔ (if `knowledge:write` granted in org settings) | — |
-| View analytics | ✔ | ✔ | own stats | — |
+| View analytics (team-wide; export: owners and admins) | ✔ | ✔ | ✔ | — |
 | Manage members, teams, categories, SLA, AI settings, widget | ✔ | ✔ | — | — |
 | Transfer ownership, delete org | ✔ | — | — | — |
 | Create/view own tickets, reply publicly, rate, chat | — | — | — | ✔ |
@@ -111,18 +111,22 @@ Permissions are checked by a FastAPI dependency (`require("tickets:assign")`). O
 | POST | `/tickets/{id}/merge` | `{ target_ticket_id }`: moves messages, links, closes the source. |
 | POST/DELETE | `/tickets/{id}/links` | Link related / duplicate tickets. |
 | POST | `/tickets/bulk` | Bulk status/assignee/tag update (max 100 IDs). |
-| GET | `/tickets/export.csv` | Same filters as the list; audited. |
+| GET | `/tickets/export.csv` | *(planned, not built: the export lives at `/analytics/tickets.csv`)* |
 
 ### Ticket AI: `/tickets/{id}/ai` (staff)
 
 | Method | Path | Description |
 |---|---|---|
-| POST | `/tickets/{id}/ai/triage` | Re-run triage now (normally automatic). |
-| POST | `/tickets/{id}/ai/summary` | Generate/refresh the thread summary. |
-| POST | `/tickets/{id}/ai/draft` | **SSE stream** of a grounded reply draft. Final event includes citations, confidence and `ai_run_id`. Body: `{ instructions?: "shorter, apologize for delay" }`. |
-| GET | `/tickets/{id}/ai/similar` | Similar resolved tickets with their resolution summary. |
-| GET | `/tickets/{id}/ai/duplicates` | Likely duplicates (open tickets, same or different customer). |
-| POST | `/ai/feedback` | `{ ai_run_id, kind, data }`, e.g. a draft was discarded or an answer was unhelpful. |
+| GET | `/tickets/{id}/ai` | `{ configured, triage, triaged_at, summary }`. `summary.outdated` is true when messages arrived after it was written. |
+| POST | `/tickets/{id}/ai/triage` | Run triage again (normally automatic for new tickets). TICKETS_WRITE. |
+| POST | `/tickets/{id}/ai/summary` | Write or refresh the conversation summary. |
+| POST | `/tickets/{id}/ai/draft` | Reply draft grounded in the knowledge base. Body: `{ instruction?: "keep it short" }`. Returns `{ text, segments: [{ text, sources }], sources, warnings, run_id, model }`. Not streamed in pass one. TICKETS_WRITE. |
+| GET | `/tickets/{id}/ai/similar` | Up to 5 earlier tickets that read alike (local embeddings, no AI call). |
+
+AI errors: 503 `ai.not_configured` (no API key), 429 `ai.budget_exceeded` (daily token budget),
+502 `ai.refusal` / `ai.truncated` / `ai.invalid_output` / `ai.error`. AI routes share a rate
+limit of 20 calls per minute per user. Planned for pass two: `/tickets/{id}/ai/duplicates` and
+`/ai/feedback`.
 
 ### Attachments: `/files`
 
@@ -145,14 +149,16 @@ Permissions are checked by a FastAPI dependency (`require("tickets:assign")`). O
 | POST | `/knowledge/sources/{id}/reingest` | Re-parse/re-crawl now. |
 | GET | `/knowledge/sources/{id}/chunks` | Inspect chunks (debugging retrieval). |
 | DELETE | `/knowledge/sources/{id}` | Soft delete + chunk removal (immediately excluded from retrieval). |
-| POST | `/knowledge/search` | Retrieval playground: `{ query, audience: "customer"\|"agent", k }` → results with vector, keyword, fused and rerank scores. |
+| POST | `/knowledge/search` | Search playground: `{ query, limit, mode: hybrid\|vector\|keyword, rerank, include_internal }` → hits with similarity, vector and keyword ranks, fused score, re-rank score (if on), candidate count, thresholds and per-stage timings. |
+| GET | `/knowledge/insights?days=30` | Portal suggestion outcomes: sessions, resolved by the customer, sent as a ticket anyway, left without either. |
 
 ### Conversations (staff view): `/conversations`
 
 | Method | Path | Description |
 |---|---|---|
-| GET | `/conversations?status=&channel=` | Review chatbot conversations. |
-| GET | `/conversations/{id}` | Transcript with citations and tool calls. |
+| GET | `/conversations?status=` | Review customer chats (TICKETS_READ): first message, message count, outcome, linked ticket. |
+| GET | `/conversations/{id}` | Transcript with cited sources and the tools used per answer. |
+| GET | `/ai/usage?days=30` | AI calls, failures, tokens and estimated cost per feature and per day; chats answered by AI or handed off (AUDIT_READ). |
 
 ### Customer portal: `/portal/{org_slug}`
 
@@ -164,10 +170,20 @@ Permissions are checked by a FastAPI dependency (`require("tickets:assign")`). O
 | GET | `/portal/{org_slug}/tickets/{id}` | Own ticket, **public messages only**, no AI internals. |
 | POST | `/portal/{org_slug}/tickets/{id}/messages` | Public reply (reopens a RESOLVED ticket within the reopen window). |
 | POST | `/portal/{org_slug}/tickets/{id}/csat` | Rating 1–5 + comment, once, after RESOLVED. |
-| POST | `/portal/{org_slug}/deflect` | `{ text }` → top public knowledge articles while the customer types a new ticket. |
-| POST | `/portal/{org_slug}/conversations` (+ `/messages`) | Logged-in chatbot (SSE), same agent as the widget. |
+| POST | `/portal/{org_slug}/suggestions` | `{ query, session_key }` → up to 3 public articles (one passage each) while the customer writes a new request; records what was shown under the session key. |
+| POST | `/portal/{org_slug}/suggestions/{session_key}/resolved` | Customer says a suggestion answered the question (204; 404 if the session isn't theirs). Creating the ticket with `suggestion_session` records "sent anyway". |
+| GET · POST | `/portal/{org_slug}/conversations` | The customer's chats (newest first) · start a chat. |
+| GET | `/portal/{org_slug}/conversations/{id}` | One of the customer's chats (404 for anyone else's). |
+| POST | `/portal/{org_slug}/conversations/{id}/messages` | `{ text }` → the chat with the assistant's answer (citations as numbered sources). Not streamed yet. 409 `chat.busy` while a reply is being written, `chat.ended` after handoff or resolution, `chat.too_long` after 30 questions. |
+| POST | `/portal/{org_slug}/conversations/{id}/handoff` | Talk to a person: opens a request with the transcript (works without AI). |
+| POST | `/portal/{org_slug}/conversations/{id}/resolved` | The customer says the assistant answered (counts as resolved by AI). |
 
-### Widget (public): `/widget/{public_key}`
+`GET /portal/{org_slug}` returns `chat_enabled`, false when no API key is set.
+
+### Widget (public): `/widget/{public_key}` (planned, not built)
+
+The chat for anonymous website visitors. Not built yet: the portal chat covers signed-in
+customers. Design:
 
 | Method | Path | Description |
 |---|---|---|
@@ -179,15 +195,17 @@ Permissions are checked by a FastAPI dependency (`require("tickets:assign")`). O
 
 ### Analytics: `/analytics` (staff)
 
-All accept `from`, `to`, `interval=day|week`, and optional `team`, `agent`, `channel`.
+**As built (M5).** Two endpoints; both take `days` (1–365, default 30), counted back from now.
+Days are bucketed in the workspace's time zone. Durations are elapsed time, not business hours.
 
-| Path | Returns |
-|---|---|
-| `/analytics/overview` | Created/resolved volume over time, open backlog, avg & p50/p90 first response time, avg resolution time, resolution rate, reopen rate, SLA compliance %, CSAT average and response rate. |
-| `/analytics/agents` | Per agent: assigned, resolved, FRT, resolution time, CSAT, SLA compliance, current load. |
-| `/analytics/categories` | Volume, resolution time and sentiment by category. |
-| `/analytics/ai` | Chatbot deflection rate (conversations resolved without handoff), handoff rate, triage override rate per field, draft acceptance (unchanged/edited/discarded), avg edit distance, AI cost and tokens by feature/day, latency p50/p95, error/refusal/fallback rates. |
-| `/analytics/export.csv?report=` | CSV of any report above (audited). |
+| Path | Who | Returns |
+|---|---|---|
+| `/analytics/overview` | `tickets:read` | Created and resolved counts (resolve events, so a ticket resolved twice counts twice), open and unassigned now, reopened, first response and resolution median / p90, SLA met share (only tickets whose target is final: met or missed), CSAT average, count, 1–5 distribution and response rate, daily created/resolved series, counts by channel and priority, and a per-agent table (open now, resolved, first response median, CSAT). Shares are `null` when nothing can be measured, never 0. |
+| `/analytics/tickets.csv` | `audit:read` | Tickets created in the period, one row each (times, SLA misses, rating, tags). Audited as `analytics.tickets_exported`. Cells that start with `= + - @` are prefixed with `'` so spreadsheets don't run them. |
+
+The AI figures (cost, tokens, failures, chats answered vs handed off) are at `/ai/usage`.
+*Planned, not built:* the team/agent/channel filters, `/analytics/categories`, the triage
+override and draft acceptance rates, and latency percentiles.
 
 ### Notifications: `/notifications`
 

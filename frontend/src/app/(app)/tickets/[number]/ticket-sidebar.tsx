@@ -25,6 +25,7 @@ import {
 import { SLA_TONE_STYLES, slaTargets, useNow } from "@/lib/tickets/sla";
 import { cn } from "@/lib/utils";
 
+import { AiCard, SimilarTicketsCard } from "./ai-card";
 import { useUpdateTicket } from "./use-ticket-actions";
 
 type Ticket = Schemas["TicketOut"];
@@ -39,9 +40,11 @@ export function TicketSidebar({ ticket, readOnly }: { ticket: Ticket; readOnly: 
           <Properties ticket={ticket} readOnly={readOnly} />
         </CardContent>
       </Card>
+      <AiCard ticket={ticket} readOnly={readOnly} />
       <SlaCard ticket={ticket} />
       {ticket.csat ? <CsatCard csat={ticket.csat} /> : null}
       <CustomerCard ticket={ticket} />
+      <SimilarTicketsCard ticketId={ticket.id} />
       <Timeline ticketId={ticket.id} />
     </aside>
   );

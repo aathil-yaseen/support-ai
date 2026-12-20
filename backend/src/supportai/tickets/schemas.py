@@ -197,6 +197,9 @@ class PortalCreateTicketRequest(RequestModel):
     subject: Subject
     body: Body
     attachment_ids: list[uuid.UUID] = Field(default_factory=list, max_length=10)
+    suggestion_session: uuid.UUID | None = Field(
+        default=None, description="The session_key used for suggestions while writing it"
+    )
 
 
 class PortalReplyRequest(RequestModel):

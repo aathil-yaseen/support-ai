@@ -1,24 +1,9 @@
-"use client";
+import { PortalForgotPasswordPage } from "./screen";
 
-import { ForgotPasswordForm } from "@/app/(auth)/forgot-password/forgot-form";
-import { call } from "@/lib/api/client";
-import { usePortal } from "@/lib/portal/portal-provider";
+// Shown only after the sign-in check in the browser, so it can't be validated for instant
+// navigation at build time (Next's documented opt-out for auth-gated segments).
+export const instant = false;
 
-export default function PortalForgotPasswordPage() {
-  const { client, slug, href } = usePortal();
-  return (
-    <div className="mx-auto max-w-sm">
-      <ForgotPasswordForm
-        loginHref={href("/login")}
-        send={(email) =>
-          call(
-            client.api.POST("/api/v1/portal/{org_slug}/auth/password/forgot", {
-              params: { path: { org_slug: slug } },
-              body: { email },
-            }),
-          )
-        }
-      />
-    </div>
-  );
+export default function Page() {
+  return <PortalForgotPasswordPage />;
 }

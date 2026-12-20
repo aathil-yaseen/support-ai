@@ -25,6 +25,8 @@ class Permission(StrEnum):
     TICKETS_WRITE = "tickets:write"
     CUSTOMERS_READ = "customers:read"
     CUSTOMERS_WRITE = "customers:write"
+    KNOWLEDGE_READ = "knowledge:read"
+    KNOWLEDGE_WRITE = "knowledge:write"
 
 
 _AGENT = frozenset(
@@ -35,6 +37,7 @@ _AGENT = frozenset(
         Permission.TICKETS_WRITE,
         Permission.CUSTOMERS_READ,
         Permission.CUSTOMERS_WRITE,
+        Permission.KNOWLEDGE_READ,
     }
 )
 _ADMIN = _AGENT | {
@@ -42,6 +45,7 @@ _ADMIN = _AGENT | {
     Permission.MEMBERS_INVITE,
     Permission.MEMBERS_MANAGE,
     Permission.AUDIT_READ,
+    Permission.KNOWLEDGE_WRITE,
 }
 _OWNER = _ADMIN
 

@@ -1,6 +1,6 @@
 import createClient from "openapi-fetch";
 
-import { ApiError, type Problem, type Schemas } from "@/lib/api/client";
+import { ApiError, postRefresh, type Problem, type Schemas } from "@/lib/api/client";
 import type { paths } from "@/lib/api/schema";
 
 export type PortalSession = Schemas["PortalSession"];
@@ -44,17 +44,9 @@ export class PortalClient {
   refresh(): Promise<PortalSession | null> {
     this.refreshing ??= (async () => {
       try {
-        const res = await fetch(`${this.base}/auth/refresh`, {
-          method: "POST",
-          headers: CSRF_HEADER,
-          credentials: "same-origin",
-        });
-        const session = res.ok ? ((await res.json()) as PortalSession) : null;
+        const session = await postRefresh<PortalSession>(`${this.base}/auth/refresh`);
         this.setSession(session);
         return session;
-      } catch {
-        this.setSession(null);
-        return null;
       } finally {
         this.refreshing = null;
       }

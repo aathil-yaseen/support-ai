@@ -8,12 +8,14 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from supportai.audit import models as _audit_models  # noqa: F401  (register tables)
+from supportai.ai import models as _ai_models  # noqa: F401  (register tables)
+from supportai.audit import models as _audit_models  # noqa: F401
 from supportai.auth import models as _auth_models  # noqa: F401
 from supportai.core.config import get_settings
 from supportai.core.db import Base
 from supportai.customers import models as _customer_models  # noqa: F401
 from supportai.files import models as _file_models  # noqa: F401
+from supportai.knowledge import models as _knowledge_models  # noqa: F401
 from supportai.orgs import models as _org_models  # noqa: F401
 from supportai.tickets import models as _ticket_models  # noqa: F401
 

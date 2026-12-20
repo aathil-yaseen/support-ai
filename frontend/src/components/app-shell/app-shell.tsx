@@ -1,6 +1,16 @@
 "use client";
 
-import { Home, Inbox, ScrollText, Settings, Users } from "lucide-react";
+import {
+  BarChart3,
+  BookOpen,
+  Gauge,
+  Home,
+  Inbox,
+  MessagesSquare,
+  ScrollText,
+  Settings,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -15,7 +25,11 @@ import { WorkspaceSwitcher } from "./workspace-switcher";
 const NAV = [
   { href: "/home", label: "Home", icon: Home, permission: null },
   { href: "/inbox", label: "Inbox", icon: Inbox, permission: "tickets:read" },
+  { href: "/analytics", label: "Analytics", icon: BarChart3, permission: "tickets:read" },
+  { href: "/conversations", label: "AI chats", icon: MessagesSquare, permission: "tickets:read" },
+  { href: "/knowledge", label: "Knowledge base", icon: BookOpen, permission: "knowledge:read" },
   { href: "/members", label: "Members", icon: Users, permission: "members:read" },
+  { href: "/ai-usage", label: "AI usage", icon: Gauge, permission: "audit:read" },
   { href: "/audit", label: "Audit log", icon: ScrollText, permission: "audit:read" },
   { href: "/settings", label: "Settings", icon: Settings, permission: "org:read" },
 ] as const;

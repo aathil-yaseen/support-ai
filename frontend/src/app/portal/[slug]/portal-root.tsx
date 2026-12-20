@@ -1,6 +1,6 @@
 "use client";
 
-import { LifeBuoy } from "lucide-react";
+import { LifeBuoy, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -37,7 +37,9 @@ function PortalFrame({ children }: { children: React.ReactNode }) {
       router.replace(`${href("/login")}?next=${encodeURIComponent(pathname)}`);
     }
     if (status === "authenticated" && (page === "login" || page === "register")) {
-      router.replace(href());
+      // Go back to the page that asked for sign-in, if it is in this portal.
+      const next = new URLSearchParams(window.location.search).get("next");
+      router.replace(next?.startsWith(href("/")) ? next : href());
     }
   }, [status, isPublic, page, pathname, router, href]);
 
@@ -68,7 +70,17 @@ function PortalFrame({ children }: { children: React.ReactNode }) {
           <div className="ml-auto flex items-center gap-1">
             {status === "authenticated" ? (
               <>
-                <span className="hidden truncate text-sm text-muted-foreground sm:inline">
+                {info.chat_enabled ? (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    nativeButton={false}
+                    render={<Link href={href("/chat")} />}
+                  >
+                    <MessageCircle aria-hidden /> Ask the assistant
+                  </Button>
+                ) : null}
+                <span className="hidden truncate text-sm text-muted-foreground md:inline">
                   {customer?.email}
                 </span>
                 <Button

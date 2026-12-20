@@ -1,0 +1,2052 @@
+{
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "rerank_model": "Xenova/ms-marco-MiniLM-L-6-v2",
+  "thresholds": {
+    "min_similarity": 0.65,
+    "min_rerank_score": -9.0
+  },
+  "questions": {
+    "answerable": 45,
+    "unanswerable": 5
+  },
+  "setups": {
+    "vector": {
+      "hit_at_1": 0.911,
+      "hit_at_5": 1.0,
+      "mrr": 0.956,
+      "section_at_3": 0.844,
+      "answered_correctly": 0.867,
+      "no_answer_accuracy": 1.0,
+      "median_ms": 11.2
+    },
+    "keyword": {
+      "hit_at_1": 0.733,
+      "hit_at_5": 0.867,
+      "mrr": 0.789,
+      "section_at_3": 0.711,
+      "answered_correctly": 0.733,
+      "no_answer_accuracy": 1.0,
+      "median_ms": 11.5
+    },
+    "hybrid": {
+      "hit_at_1": 0.911,
+      "hit_at_5": 0.978,
+      "mrr": 0.944,
+      "section_at_3": 0.8,
+      "answered_correctly": 0.844,
+      "no_answer_accuracy": 1.0,
+      "median_ms": 13.200000000000001
+    },
+    "hybrid + rerank": {
+      "hit_at_1": 0.911,
+      "hit_at_5": 0.956,
+      "mrr": 0.941,
+      "section_at_3": 0.844,
+      "answered_correctly": 0.889,
+      "no_answer_accuracy": 1.0,
+      "median_ms": 789.6
+    }
+  },
+  "details": [
+    {
+      "setup": "vector",
+      "question": "how much is the plan for five people",
+      "audience": "customer",
+      "expected": "plans-and-billing.md",
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.7326,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "vector",
+      "question": "is it cheaper if I pay for a whole year at once",
+      "audience": "customer",
+      "expected": "plans-and-billing.md",
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.7636,
+      "top_rerank": null,
+      "kept": 6
+    },
+    {
+      "setup": "vector",
+      "question": "what happens when my card is declined for the subscription",
+      "audience": "customer",
+      "expected": "plans-and-billing.md",
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.7313,
+      "top_rerank": null,
+      "kept": 4
+    },
+    {
+      "setup": "vector",
+      "question": "can I pay my subscription by direct debit",
+      "audience": "customer",
+      "expected": "plans-and-billing.md",
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.7487,
+      "top_rerank": null,
+      "kept": 6
+    },
+    {
+      "setup": "vector",
+      "question": "if I move to a smaller plan when does it start",
+      "audience": "customer",
+      "expected": "plans-and-billing.md",
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.7247,
+      "top_rerank": null,
+      "kept": 3
+    },
+    {
+      "setup": "vector",
+      "question": "I paid for a year and want my money back after a week",
+      "audience": "customer",
+      "expected": "refunds-and-cancellation.md",
+      "top": "refunds-and-cancellation.md",
+      "top_similarity": 0.7104,
+      "top_rerank": null,
+      "kept": 2
+    },
+    {
+      "setup": "vector",
+      "question": "how long until the refund shows on my bank statement",
+      "audience": "customer",
+      "expected": "refunds-and-cancellation.md",
+      "top": "refunds-and-cancellation.md",
+      "top_similarity": 0.8205,
+      "top_rerank": null,
+      "kept": 5
+    },
+    {
+      "setup": "vector",
+      "question": "you billed me two times this month",
+      "audience": "customer",
+      "expected": "refunds-and-cancellation.md",
+      "top": "refunds-and-cancellation.md",
+      "top_similarity": 0.7008,
+      "top_rerank": null,
+      "kept": 2
+    },
+    {
+      "setup": "vector",
+      "question": "what happens to my data after I stop my subscription",
+      "audience": "customer",
+      "expected": "refunds-and-cancellation.md",
+      "top": "refunds-and-cancellation.md",
+      "top_similarity": 0.8142,
+      "top_rerank": null,
+      "kept": 3
+    },
+    {
+      "setup": "vector",
+      "question": "my customer wants their money back, how do I do that",
+      "audience": "customer",
+      "expected": "refunds-and-cancellation.md",
+      "top": "refunds-and-cancellation.md",
+      "top_similarity": 0.6937,
+      "top_rerank": null,
+      "kept": 3
+    },
+    {
+      "setup": "vector",
+      "question": "I forgot my login password",
+      "audience": "customer",
+      "expected": "account-security.md",
+      "top": "account-security.md",
+      "top_similarity": 0.7169,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "vector",
+      "question": "how do I turn on 2FA",
+      "audience": "customer",
+      "expected": "account-security.md",
+      "top": "account-security.md",
+      "top_similarity": 0.6757,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "vector",
+      "question": "it says my account is locked after too many tries",
+      "audience": "customer",
+      "expected": "account-security.md",
+      "top": "account-security.md",
+      "top_similarity": 0.768,
+      "top_rerank": null,
+      "kept": 2
+    },
+    {
+      "setup": "vector",
+      "question": "I lost my phone with the authenticator app and the backup codes",
+      "audience": "customer",
+      "expected": "account-security.md",
+      "top": "account-security.md",
+      "top_similarity": 0.8108,
+      "top_rerank": null,
+      "kept": 2
+    },
+    {
+      "setup": "vector",
+      "question": "can I bill a client in US dollars",
+      "audience": "customer",
+      "expected": "invoices.md",
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.7181,
+      "top_rerank": null,
+      "kept": 10
+    },
+    {
+      "setup": "vector",
+      "question": "send an invoice automatically every month",
+      "audience": "customer",
+      "expected": "invoices.md",
+      "top": "invoices.md",
+      "top_similarity": 0.7918,
+      "top_rerank": null,
+      "kept": 5
+    },
+    {
+      "setup": "vector",
+      "question": "I made a mistake on an invoice I already sent, can I delete it",
+      "audience": "customer",
+      "expected": "invoices.md",
+      "top": "invoices.md",
+      "top_similarity": 0.7519,
+      "top_rerank": null,
+      "kept": 2
+    },
+    {
+      "setup": "vector",
+      "question": "remind clients automatically when payment is late",
+      "audience": "customer",
+      "expected": "invoices.md",
+      "top": "invoices.md",
+      "top_similarity": 0.7651,
+      "top_rerank": null,
+      "kept": 2
+    },
+    {
+      "setup": "vector",
+      "question": "change the invoice number prefix",
+      "audience": "customer",
+      "expected": "invoices.md",
+      "top": "invoices.md",
+      "top_similarity": 0.7902,
+      "top_rerank": null,
+      "kept": 6
+    },
+    {
+      "setup": "vector",
+      "question": "let clients pay by card from the invoice",
+      "audience": "customer",
+      "expected": "online-payments.md",
+      "top": "online-payments.md",
+      "top_similarity": 0.7256,
+      "top_rerank": null,
+      "kept": 10
+    },
+    {
+      "setup": "vector",
+      "question": "a client paid by bank transfer but the invoice is still open",
+      "audience": "customer",
+      "expected": "online-payments.md",
+      "top": "online-payments.md",
+      "top_similarity": 0.7155,
+      "top_rerank": null,
+      "kept": 3
+    },
+    {
+      "setup": "vector",
+      "question": "when does the money from card payments reach my bank",
+      "audience": "customer",
+      "expected": "online-payments.md",
+      "top": "online-payments.md",
+      "top_similarity": 0.7451,
+      "top_rerank": null,
+      "kept": 6
+    },
+    {
+      "setup": "vector",
+      "question": "do you take a cut of online payments",
+      "audience": "customer",
+      "expected": "online-payments.md",
+      "top": "online-payments.md",
+      "top_similarity": 0.7288,
+      "top_rerank": null,
+      "kept": 6
+    },
+    {
+      "setup": "vector",
+      "question": "sync invoices with QuickBooks",
+      "audience": "customer",
+      "expected": "integrations.md",
+      "top": "integrations.md",
+      "top_similarity": 0.763,
+      "top_rerank": null,
+      "kept": 8
+    },
+    {
+      "setup": "vector",
+      "question": "API rate limit",
+      "audience": "customer",
+      "expected": "integrations.md",
+      "top": "integrations.md",
+      "top_similarity": 0.6996,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "vector",
+      "question": "how do I check that a webhook really came from you",
+      "audience": "customer",
+      "expected": "integrations.md",
+      "top": "integrations.md",
+      "top_similarity": 0.7333,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "vector",
+      "question": "how many users can I add on Business and what do extra seats cost",
+      "audience": "customer",
+      "expected": "team-members.md",
+      "top": "team-members.md",
+      "top_similarity": 0.7303,
+      "top_rerank": null,
+      "kept": 4
+    },
+    {
+      "setup": "vector",
+      "question": "can a regular member see the reports",
+      "audience": "customer",
+      "expected": "team-members.md",
+      "top": "troubleshooting.md",
+      "top_similarity": 0.629,
+      "top_rerank": null,
+      "kept": 0
+    },
+    {
+      "setup": "vector",
+      "question": "make my colleague the owner of the account",
+      "audience": "customer",
+      "expected": "team-members.md",
+      "top": "team-members.md",
+      "top_similarity": 0.6955,
+      "top_rerank": null,
+      "kept": 2
+    },
+    {
+      "setup": "vector",
+      "question": "download all my invoices as PDF",
+      "audience": "customer",
+      "expected": "data-and-privacy.md",
+      "top": "invoices.md",
+      "top_similarity": 0.7114,
+      "top_rerank": null,
+      "kept": 5
+    },
+    {
+      "setup": "vector",
+      "question": "is my data stored in the EU",
+      "audience": "customer",
+      "expected": "data-and-privacy.md",
+      "top": "data-and-privacy.md",
+      "top_similarity": 0.7887,
+      "top_rerank": null,
+      "kept": 3
+    },
+    {
+      "setup": "vector",
+      "question": "where is the data processing agreement",
+      "audience": "customer",
+      "expected": "data-and-privacy.md",
+      "top": "data-and-privacy.md",
+      "top_similarity": 0.7661,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "vector",
+      "question": "E-1042",
+      "audience": "customer",
+      "expected": "troubleshooting.md",
+      "top": "troubleshooting.md",
+      "top_similarity": 0.7175,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "vector",
+      "question": "error E-2210 when saving",
+      "audience": "customer",
+      "expected": "troubleshooting.md",
+      "top": "troubleshooting.md",
+      "top_similarity": 0.7861,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "vector",
+      "question": "my client says the invoice email never arrived",
+      "audience": "customer",
+      "expected": "troubleshooting.md",
+      "top": "troubleshooting.md",
+      "top_similarity": 0.7919,
+      "top_rerank": null,
+      "kept": 2
+    },
+    {
+      "setup": "vector",
+      "question": "special characters look wrong in the PDF",
+      "audience": "customer",
+      "expected": "troubleshooting.md",
+      "top": "troubleshooting.md",
+      "top_similarity": 0.7542,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "vector",
+      "question": "can I try it before paying",
+      "audience": "customer",
+      "expected": "faq:Do you offer a free trial?",
+      "top": "faq:Do you offer a free trial?",
+      "top_similarity": 0.6931,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "vector",
+      "question": "discount for charities",
+      "audience": "customer",
+      "expected": "faq:Do you have a discount for non-profits or students?",
+      "top": "faq:Do you have a discount for non-profits or students?",
+      "top_similarity": 0.7429,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "vector",
+      "question": "is there an app for my phone",
+      "audience": "customer",
+      "expected": "faq:Is there a mobile app?",
+      "top": "faq:Is there a mobile app?",
+      "top_similarity": 0.6981,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "vector",
+      "question": "can invoices be in German",
+      "audience": "customer",
+      "expected": "faq:Can I change the language of my invoices?",
+      "top": "faq:Can I change the language of my invoices?",
+      "top_similarity": 0.8961,
+      "top_rerank": null,
+      "kept": 10
+    },
+    {
+      "setup": "vector",
+      "question": "how much goodwill credit can I give a customer",
+      "audience": "staff",
+      "expected": "faq:When may agents give goodwill credit?",
+      "top": "faq:When may agents give goodwill credit?",
+      "top_similarity": 0.7745,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "vector",
+      "question": "how much goodwill credit can I give a customer",
+      "audience": "customer",
+      "expected": null,
+      "top": "faq:Do you have a discount for non-profits or students?",
+      "top_similarity": 0.6436,
+      "top_rerank": null,
+      "kept": 0
+    },
+    {
+      "setup": "vector",
+      "question": "what is the weather in Paris tomorrow",
+      "audience": "customer",
+      "expected": null,
+      "top": "troubleshooting.md",
+      "top_similarity": 0.4912,
+      "top_rerank": null,
+      "kept": 0
+    },
+    {
+      "setup": "vector",
+      "question": "do you sell electric bikes",
+      "audience": "customer",
+      "expected": null,
+      "top": "faq:Do you have a discount for non-profits or students?",
+      "top_similarity": 0.5666,
+      "top_rerank": null,
+      "kept": 0
+    },
+    {
+      "setup": "vector",
+      "question": "how do I bake sourdough bread",
+      "audience": "customer",
+      "expected": null,
+      "top": "troubleshooting.md",
+      "top_similarity": 0.4996,
+      "top_rerank": null,
+      "kept": 0
+    },
+    {
+      "setup": "vector",
+      "question": "who won the football world cup",
+      "audience": "customer",
+      "expected": null,
+      "top": "faq:Can I change the language of my invoices?",
+      "top_similarity": 0.4667,
+      "top_rerank": null,
+      "kept": 0
+    },
+    {
+      "setup": "vector",
+      "question": "which header has the webhook signature",
+      "audience": "customer",
+      "expected": "integrations.md",
+      "top": "integrations.md",
+      "top_similarity": 0.7743,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "vector",
+      "question": "do you support iDEAL",
+      "audience": "customer",
+      "expected": "online-payments.md",
+      "top": "online-payments.md",
+      "top_similarity": 0.5923,
+      "top_rerank": null,
+      "kept": 0
+    },
+    {
+      "setup": "vector",
+      "question": "where do numbers like TB-2026-0042 come from",
+      "audience": "customer",
+      "expected": "invoices.md",
+      "top": "troubleshooting.md",
+      "top_similarity": 0.6553,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "vector",
+      "question": "SEPA",
+      "audience": "customer",
+      "expected": "plans-and-billing.md",
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.5897,
+      "top_rerank": null,
+      "kept": 0
+    },
+    {
+      "setup": "keyword",
+      "question": "how much is the plan for five people",
+      "audience": "customer",
+      "expected": "plans-and-billing.md",
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.7326,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "keyword",
+      "question": "is it cheaper if I pay for a whole year at once",
+      "audience": "customer",
+      "expected": "plans-and-billing.md",
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.7636,
+      "top_rerank": null,
+      "kept": 3
+    },
+    {
+      "setup": "keyword",
+      "question": "what happens when my card is declined for the subscription",
+      "audience": "customer",
+      "expected": "plans-and-billing.md",
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.6139,
+      "top_rerank": null,
+      "kept": 3
+    },
+    {
+      "setup": "keyword",
+      "question": "can I pay my subscription by direct debit",
+      "audience": "customer",
+      "expected": "plans-and-billing.md",
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.7487,
+      "top_rerank": null,
+      "kept": 4
+    },
+    {
+      "setup": "keyword",
+      "question": "if I move to a smaller plan when does it start",
+      "audience": "customer",
+      "expected": "plans-and-billing.md",
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.6248,
+      "top_rerank": null,
+      "kept": 3
+    },
+    {
+      "setup": "keyword",
+      "question": "I paid for a year and want my money back after a week",
+      "audience": "customer",
+      "expected": "refunds-and-cancellation.md",
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.5973,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "keyword",
+      "question": "how long until the refund shows on my bank statement",
+      "audience": "customer",
+      "expected": "refunds-and-cancellation.md",
+      "top": "refunds-and-cancellation.md",
+      "top_similarity": 0.8205,
+      "top_rerank": null,
+      "kept": 5
+    },
+    {
+      "setup": "keyword",
+      "question": "you billed me two times this month",
+      "audience": "customer",
+      "expected": "refunds-and-cancellation.md",
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.6375,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "keyword",
+      "question": "what happens to my data after I stop my subscription",
+      "audience": "customer",
+      "expected": "refunds-and-cancellation.md",
+      "top": "data-and-privacy.md",
+      "top_similarity": 0.5983,
+      "top_rerank": null,
+      "kept": 3
+    },
+    {
+      "setup": "keyword",
+      "question": "my customer wants their money back, how do I do that",
+      "audience": "customer",
+      "expected": "refunds-and-cancellation.md",
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.5847,
+      "top_rerank": null,
+      "kept": 2
+    },
+    {
+      "setup": "keyword",
+      "question": "I forgot my login password",
+      "audience": "customer",
+      "expected": "account-security.md",
+      "top": "account-security.md",
+      "top_similarity": 0.7169,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "keyword",
+      "question": "how do I turn on 2FA",
+      "audience": "customer",
+      "expected": "account-security.md",
+      "top": null,
+      "top_similarity": null,
+      "top_rerank": null,
+      "kept": 0
+    },
+    {
+      "setup": "keyword",
+      "question": "it says my account is locked after too many tries",
+      "audience": "customer",
+      "expected": "account-security.md",
+      "top": "account-security.md",
+      "top_similarity": 0.768,
+      "top_rerank": null,
+      "kept": 2
+    },
+    {
+      "setup": "keyword",
+      "question": "I lost my phone with the authenticator app and the backup codes",
+      "audience": "customer",
+      "expected": "account-security.md",
+      "top": "account-security.md",
+      "top_similarity": 0.7156,
+      "top_rerank": null,
+      "kept": 2
+    },
+    {
+      "setup": "keyword",
+      "question": "can I bill a client in US dollars",
+      "audience": "customer",
+      "expected": "invoices.md",
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.6608,
+      "top_rerank": null,
+      "kept": 9
+    },
+    {
+      "setup": "keyword",
+      "question": "send an invoice automatically every month",
+      "audience": "customer",
+      "expected": "invoices.md",
+      "top": "invoices.md",
+      "top_similarity": 0.7918,
+      "top_rerank": null,
+      "kept": 5
+    },
+    {
+      "setup": "keyword",
+      "question": "I made a mistake on an invoice I already sent, can I delete it",
+      "audience": "customer",
+      "expected": "invoices.md",
+      "top": "invoices.md",
+      "top_similarity": 0.7519,
+      "top_rerank": null,
+      "kept": 2
+    },
+    {
+      "setup": "keyword",
+      "question": "remind clients automatically when payment is late",
+      "audience": "customer",
+      "expected": "invoices.md",
+      "top": "invoices.md",
+      "top_similarity": 0.7651,
+      "top_rerank": null,
+      "kept": 2
+    },
+    {
+      "setup": "keyword",
+      "question": "change the invoice number prefix",
+      "audience": "customer",
+      "expected": "invoices.md",
+      "top": "invoices.md",
+      "top_similarity": 0.7902,
+      "top_rerank": null,
+      "kept": 5
+    },
+    {
+      "setup": "keyword",
+      "question": "let clients pay by card from the invoice",
+      "audience": "customer",
+      "expected": "online-payments.md",
+      "top": "invoices.md",
+      "top_similarity": 0.7036,
+      "top_rerank": null,
+      "kept": 10
+    },
+    {
+      "setup": "keyword",
+      "question": "a client paid by bank transfer but the invoice is still open",
+      "audience": "customer",
+      "expected": "online-payments.md",
+      "top": "online-payments.md",
+      "top_similarity": 0.7155,
+      "top_rerank": null,
+      "kept": 3
+    },
+    {
+      "setup": "keyword",
+      "question": "when does the money from card payments reach my bank",
+      "audience": "customer",
+      "expected": "online-payments.md",
+      "top": "online-payments.md",
+      "top_similarity": 0.6862,
+      "top_rerank": null,
+      "kept": 5
+    },
+    {
+      "setup": "keyword",
+      "question": "do you take a cut of online payments",
+      "audience": "customer",
+      "expected": "online-payments.md",
+      "top": "online-payments.md",
+      "top_similarity": 0.7247,
+      "top_rerank": null,
+      "kept": 6
+    },
+    {
+      "setup": "keyword",
+      "question": "sync invoices with QuickBooks",
+      "audience": "customer",
+      "expected": "integrations.md",
+      "top": "invoices.md",
+      "top_similarity": 0.6866,
+      "top_rerank": null,
+      "kept": 7
+    },
+    {
+      "setup": "keyword",
+      "question": "API rate limit",
+      "audience": "customer",
+      "expected": "integrations.md",
+      "top": "integrations.md",
+      "top_similarity": 0.6996,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "keyword",
+      "question": "how do I check that a webhook really came from you",
+      "audience": "customer",
+      "expected": "integrations.md",
+      "top": "integrations.md",
+      "top_similarity": 0.7333,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "keyword",
+      "question": "how many users can I add on Business and what do extra seats cost",
+      "audience": "customer",
+      "expected": "team-members.md",
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.7015,
+      "top_rerank": null,
+      "kept": 2
+    },
+    {
+      "setup": "keyword",
+      "question": "can a regular member see the reports",
+      "audience": "customer",
+      "expected": "team-members.md",
+      "top": "team-members.md",
+      "top_similarity": 0.6147,
+      "top_rerank": null,
+      "kept": 0
+    },
+    {
+      "setup": "keyword",
+      "question": "make my colleague the owner of the account",
+      "audience": "customer",
+      "expected": "team-members.md",
+      "top": "team-members.md",
+      "top_similarity": 0.6955,
+      "top_rerank": null,
+      "kept": 2
+    },
+    {
+      "setup": "keyword",
+      "question": "download all my invoices as PDF",
+      "audience": "customer",
+      "expected": "data-and-privacy.md",
+      "top": "invoices.md",
+      "top_similarity": 0.6749,
+      "top_rerank": null,
+      "kept": 5
+    },
+    {
+      "setup": "keyword",
+      "question": "is my data stored in the EU",
+      "audience": "customer",
+      "expected": "data-and-privacy.md",
+      "top": "data-and-privacy.md",
+      "top_similarity": 0.7887,
+      "top_rerank": null,
+      "kept": 3
+    },
+    {
+      "setup": "keyword",
+      "question": "where is the data processing agreement",
+      "audience": "customer",
+      "expected": "data-and-privacy.md",
+      "top": "data-and-privacy.md",
+      "top_similarity": 0.7661,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "keyword",
+      "question": "E-1042",
+      "audience": "customer",
+      "expected": "troubleshooting.md",
+      "top": "troubleshooting.md",
+      "top_similarity": 0.7175,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "keyword",
+      "question": "error E-2210 when saving",
+      "audience": "customer",
+      "expected": "troubleshooting.md",
+      "top": "troubleshooting.md",
+      "top_similarity": 0.7861,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "keyword",
+      "question": "my client says the invoice email never arrived",
+      "audience": "customer",
+      "expected": "troubleshooting.md",
+      "top": "troubleshooting.md",
+      "top_similarity": 0.7919,
+      "top_rerank": null,
+      "kept": 2
+    },
+    {
+      "setup": "keyword",
+      "question": "special characters look wrong in the PDF",
+      "audience": "customer",
+      "expected": "troubleshooting.md",
+      "top": "troubleshooting.md",
+      "top_similarity": 0.7542,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "keyword",
+      "question": "can I try it before paying",
+      "audience": "customer",
+      "expected": "faq:Do you offer a free trial?",
+      "top": "online-payments.md",
+      "top_similarity": 0.6312,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "keyword",
+      "question": "discount for charities",
+      "audience": "customer",
+      "expected": "faq:Do you have a discount for non-profits or students?",
+      "top": "faq:Do you have a discount for non-profits or students?",
+      "top_similarity": 0.7429,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "keyword",
+      "question": "is there an app for my phone",
+      "audience": "customer",
+      "expected": "faq:Is there a mobile app?",
+      "top": "faq:Is there a mobile app?",
+      "top_similarity": 0.6981,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "keyword",
+      "question": "can invoices be in German",
+      "audience": "customer",
+      "expected": "faq:Can I change the language of my invoices?",
+      "top": "invoices.md",
+      "top_similarity": 0.7276,
+      "top_rerank": null,
+      "kept": 9
+    },
+    {
+      "setup": "keyword",
+      "question": "how much goodwill credit can I give a customer",
+      "audience": "staff",
+      "expected": "faq:When may agents give goodwill credit?",
+      "top": "faq:When may agents give goodwill credit?",
+      "top_similarity": 0.7745,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "keyword",
+      "question": "how much goodwill credit can I give a customer",
+      "audience": "customer",
+      "expected": null,
+      "top": "invoices.md",
+      "top_similarity": 0.5788,
+      "top_rerank": null,
+      "kept": 0
+    },
+    {
+      "setup": "keyword",
+      "question": "what is the weather in Paris tomorrow",
+      "audience": "customer",
+      "expected": null,
+      "top": null,
+      "top_similarity": null,
+      "top_rerank": null,
+      "kept": 0
+    },
+    {
+      "setup": "keyword",
+      "question": "do you sell electric bikes",
+      "audience": "customer",
+      "expected": null,
+      "top": null,
+      "top_similarity": null,
+      "top_rerank": null,
+      "kept": 0
+    },
+    {
+      "setup": "keyword",
+      "question": "how do I bake sourdough bread",
+      "audience": "customer",
+      "expected": null,
+      "top": null,
+      "top_similarity": null,
+      "top_rerank": null,
+      "kept": 0
+    },
+    {
+      "setup": "keyword",
+      "question": "who won the football world cup",
+      "audience": "customer",
+      "expected": null,
+      "top": null,
+      "top_similarity": null,
+      "top_rerank": null,
+      "kept": 0
+    },
+    {
+      "setup": "keyword",
+      "question": "which header has the webhook signature",
+      "audience": "customer",
+      "expected": "integrations.md",
+      "top": "integrations.md",
+      "top_similarity": 0.7743,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "keyword",
+      "question": "do you support iDEAL",
+      "audience": "customer",
+      "expected": "online-payments.md",
+      "top": "online-payments.md",
+      "top_similarity": 0.5923,
+      "top_rerank": null,
+      "kept": 0
+    },
+    {
+      "setup": "keyword",
+      "question": "where do numbers like TB-2026-0042 come from",
+      "audience": "customer",
+      "expected": "invoices.md",
+      "top": "invoices.md",
+      "top_similarity": 0.6238,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "keyword",
+      "question": "SEPA",
+      "audience": "customer",
+      "expected": "plans-and-billing.md",
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.5897,
+      "top_rerank": null,
+      "kept": 0
+    },
+    {
+      "setup": "hybrid",
+      "question": "how much is the plan for five people",
+      "audience": "customer",
+      "expected": "plans-and-billing.md",
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.7326,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "hybrid",
+      "question": "is it cheaper if I pay for a whole year at once",
+      "audience": "customer",
+      "expected": "plans-and-billing.md",
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.7636,
+      "top_rerank": null,
+      "kept": 6
+    },
+    {
+      "setup": "hybrid",
+      "question": "what happens when my card is declined for the subscription",
+      "audience": "customer",
+      "expected": "plans-and-billing.md",
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.7313,
+      "top_rerank": null,
+      "kept": 4
+    },
+    {
+      "setup": "hybrid",
+      "question": "can I pay my subscription by direct debit",
+      "audience": "customer",
+      "expected": "plans-and-billing.md",
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.7487,
+      "top_rerank": null,
+      "kept": 6
+    },
+    {
+      "setup": "hybrid",
+      "question": "if I move to a smaller plan when does it start",
+      "audience": "customer",
+      "expected": "plans-and-billing.md",
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.7247,
+      "top_rerank": null,
+      "kept": 3
+    },
+    {
+      "setup": "hybrid",
+      "question": "I paid for a year and want my money back after a week",
+      "audience": "customer",
+      "expected": "refunds-and-cancellation.md",
+      "top": "refunds-and-cancellation.md",
+      "top_similarity": 0.7104,
+      "top_rerank": null,
+      "kept": 2
+    },
+    {
+      "setup": "hybrid",
+      "question": "how long until the refund shows on my bank statement",
+      "audience": "customer",
+      "expected": "refunds-and-cancellation.md",
+      "top": "refunds-and-cancellation.md",
+      "top_similarity": 0.8205,
+      "top_rerank": null,
+      "kept": 5
+    },
+    {
+      "setup": "hybrid",
+      "question": "you billed me two times this month",
+      "audience": "customer",
+      "expected": "refunds-and-cancellation.md",
+      "top": "invoices.md",
+      "top_similarity": 0.6633,
+      "top_rerank": null,
+      "kept": 2
+    },
+    {
+      "setup": "hybrid",
+      "question": "what happens to my data after I stop my subscription",
+      "audience": "customer",
+      "expected": "refunds-and-cancellation.md",
+      "top": "refunds-and-cancellation.md",
+      "top_similarity": 0.8142,
+      "top_rerank": null,
+      "kept": 3
+    },
+    {
+      "setup": "hybrid",
+      "question": "my customer wants their money back, how do I do that",
+      "audience": "customer",
+      "expected": "refunds-and-cancellation.md",
+      "top": "refunds-and-cancellation.md",
+      "top_similarity": 0.6937,
+      "top_rerank": null,
+      "kept": 3
+    },
+    {
+      "setup": "hybrid",
+      "question": "I forgot my login password",
+      "audience": "customer",
+      "expected": "account-security.md",
+      "top": "account-security.md",
+      "top_similarity": 0.7169,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "hybrid",
+      "question": "how do I turn on 2FA",
+      "audience": "customer",
+      "expected": "account-security.md",
+      "top": "account-security.md",
+      "top_similarity": 0.6757,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "hybrid",
+      "question": "it says my account is locked after too many tries",
+      "audience": "customer",
+      "expected": "account-security.md",
+      "top": "account-security.md",
+      "top_similarity": 0.768,
+      "top_rerank": null,
+      "kept": 2
+    },
+    {
+      "setup": "hybrid",
+      "question": "I lost my phone with the authenticator app and the backup codes",
+      "audience": "customer",
+      "expected": "account-security.md",
+      "top": "account-security.md",
+      "top_similarity": 0.8108,
+      "top_rerank": null,
+      "kept": 2
+    },
+    {
+      "setup": "hybrid",
+      "question": "can I bill a client in US dollars",
+      "audience": "customer",
+      "expected": "invoices.md",
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.7181,
+      "top_rerank": null,
+      "kept": 10
+    },
+    {
+      "setup": "hybrid",
+      "question": "send an invoice automatically every month",
+      "audience": "customer",
+      "expected": "invoices.md",
+      "top": "invoices.md",
+      "top_similarity": 0.7918,
+      "top_rerank": null,
+      "kept": 5
+    },
+    {
+      "setup": "hybrid",
+      "question": "I made a mistake on an invoice I already sent, can I delete it",
+      "audience": "customer",
+      "expected": "invoices.md",
+      "top": "invoices.md",
+      "top_similarity": 0.7519,
+      "top_rerank": null,
+      "kept": 2
+    },
+    {
+      "setup": "hybrid",
+      "question": "remind clients automatically when payment is late",
+      "audience": "customer",
+      "expected": "invoices.md",
+      "top": "invoices.md",
+      "top_similarity": 0.7651,
+      "top_rerank": null,
+      "kept": 2
+    },
+    {
+      "setup": "hybrid",
+      "question": "change the invoice number prefix",
+      "audience": "customer",
+      "expected": "invoices.md",
+      "top": "invoices.md",
+      "top_similarity": 0.7902,
+      "top_rerank": null,
+      "kept": 6
+    },
+    {
+      "setup": "hybrid",
+      "question": "let clients pay by card from the invoice",
+      "audience": "customer",
+      "expected": "online-payments.md",
+      "top": "online-payments.md",
+      "top_similarity": 0.7256,
+      "top_rerank": null,
+      "kept": 10
+    },
+    {
+      "setup": "hybrid",
+      "question": "a client paid by bank transfer but the invoice is still open",
+      "audience": "customer",
+      "expected": "online-payments.md",
+      "top": "online-payments.md",
+      "top_similarity": 0.7155,
+      "top_rerank": null,
+      "kept": 3
+    },
+    {
+      "setup": "hybrid",
+      "question": "when does the money from card payments reach my bank",
+      "audience": "customer",
+      "expected": "online-payments.md",
+      "top": "online-payments.md",
+      "top_similarity": 0.7451,
+      "top_rerank": null,
+      "kept": 6
+    },
+    {
+      "setup": "hybrid",
+      "question": "do you take a cut of online payments",
+      "audience": "customer",
+      "expected": "online-payments.md",
+      "top": "online-payments.md",
+      "top_similarity": 0.7288,
+      "top_rerank": null,
+      "kept": 6
+    },
+    {
+      "setup": "hybrid",
+      "question": "sync invoices with QuickBooks",
+      "audience": "customer",
+      "expected": "integrations.md",
+      "top": "integrations.md",
+      "top_similarity": 0.763,
+      "top_rerank": null,
+      "kept": 8
+    },
+    {
+      "setup": "hybrid",
+      "question": "API rate limit",
+      "audience": "customer",
+      "expected": "integrations.md",
+      "top": "integrations.md",
+      "top_similarity": 0.6996,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "hybrid",
+      "question": "how do I check that a webhook really came from you",
+      "audience": "customer",
+      "expected": "integrations.md",
+      "top": "integrations.md",
+      "top_similarity": 0.7333,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "hybrid",
+      "question": "how many users can I add on Business and what do extra seats cost",
+      "audience": "customer",
+      "expected": "team-members.md",
+      "top": "team-members.md",
+      "top_similarity": 0.7303,
+      "top_rerank": null,
+      "kept": 4
+    },
+    {
+      "setup": "hybrid",
+      "question": "can a regular member see the reports",
+      "audience": "customer",
+      "expected": "team-members.md",
+      "top": "team-members.md",
+      "top_similarity": 0.6197,
+      "top_rerank": null,
+      "kept": 0
+    },
+    {
+      "setup": "hybrid",
+      "question": "make my colleague the owner of the account",
+      "audience": "customer",
+      "expected": "team-members.md",
+      "top": "team-members.md",
+      "top_similarity": 0.6955,
+      "top_rerank": null,
+      "kept": 2
+    },
+    {
+      "setup": "hybrid",
+      "question": "download all my invoices as PDF",
+      "audience": "customer",
+      "expected": "data-and-privacy.md",
+      "top": "invoices.md",
+      "top_similarity": 0.7114,
+      "top_rerank": null,
+      "kept": 5
+    },
+    {
+      "setup": "hybrid",
+      "question": "is my data stored in the EU",
+      "audience": "customer",
+      "expected": "data-and-privacy.md",
+      "top": "data-and-privacy.md",
+      "top_similarity": 0.7887,
+      "top_rerank": null,
+      "kept": 3
+    },
+    {
+      "setup": "hybrid",
+      "question": "where is the data processing agreement",
+      "audience": "customer",
+      "expected": "data-and-privacy.md",
+      "top": "data-and-privacy.md",
+      "top_similarity": 0.7661,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "hybrid",
+      "question": "E-1042",
+      "audience": "customer",
+      "expected": "troubleshooting.md",
+      "top": "troubleshooting.md",
+      "top_similarity": 0.7175,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "hybrid",
+      "question": "error E-2210 when saving",
+      "audience": "customer",
+      "expected": "troubleshooting.md",
+      "top": "troubleshooting.md",
+      "top_similarity": 0.7861,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "hybrid",
+      "question": "my client says the invoice email never arrived",
+      "audience": "customer",
+      "expected": "troubleshooting.md",
+      "top": "troubleshooting.md",
+      "top_similarity": 0.7919,
+      "top_rerank": null,
+      "kept": 2
+    },
+    {
+      "setup": "hybrid",
+      "question": "special characters look wrong in the PDF",
+      "audience": "customer",
+      "expected": "troubleshooting.md",
+      "top": "troubleshooting.md",
+      "top_similarity": 0.7542,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "hybrid",
+      "question": "can I try it before paying",
+      "audience": "customer",
+      "expected": "faq:Do you offer a free trial?",
+      "top": "faq:Do you offer a free trial?",
+      "top_similarity": 0.6931,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "hybrid",
+      "question": "discount for charities",
+      "audience": "customer",
+      "expected": "faq:Do you have a discount for non-profits or students?",
+      "top": "faq:Do you have a discount for non-profits or students?",
+      "top_similarity": 0.7429,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "hybrid",
+      "question": "is there an app for my phone",
+      "audience": "customer",
+      "expected": "faq:Is there a mobile app?",
+      "top": "faq:Is there a mobile app?",
+      "top_similarity": 0.6981,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "hybrid",
+      "question": "can invoices be in German",
+      "audience": "customer",
+      "expected": "faq:Can I change the language of my invoices?",
+      "top": "faq:Can I change the language of my invoices?",
+      "top_similarity": 0.8961,
+      "top_rerank": null,
+      "kept": 10
+    },
+    {
+      "setup": "hybrid",
+      "question": "how much goodwill credit can I give a customer",
+      "audience": "staff",
+      "expected": "faq:When may agents give goodwill credit?",
+      "top": "faq:When may agents give goodwill credit?",
+      "top_similarity": 0.7745,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "hybrid",
+      "question": "how much goodwill credit can I give a customer",
+      "audience": "customer",
+      "expected": null,
+      "top": "invoices.md",
+      "top_similarity": 0.5788,
+      "top_rerank": null,
+      "kept": 0
+    },
+    {
+      "setup": "hybrid",
+      "question": "what is the weather in Paris tomorrow",
+      "audience": "customer",
+      "expected": null,
+      "top": "troubleshooting.md",
+      "top_similarity": 0.4912,
+      "top_rerank": null,
+      "kept": 0
+    },
+    {
+      "setup": "hybrid",
+      "question": "do you sell electric bikes",
+      "audience": "customer",
+      "expected": null,
+      "top": "faq:Do you have a discount for non-profits or students?",
+      "top_similarity": 0.5666,
+      "top_rerank": null,
+      "kept": 0
+    },
+    {
+      "setup": "hybrid",
+      "question": "how do I bake sourdough bread",
+      "audience": "customer",
+      "expected": null,
+      "top": "troubleshooting.md",
+      "top_similarity": 0.4996,
+      "top_rerank": null,
+      "kept": 0
+    },
+    {
+      "setup": "hybrid",
+      "question": "who won the football world cup",
+      "audience": "customer",
+      "expected": null,
+      "top": "faq:Can I change the language of my invoices?",
+      "top_similarity": 0.4667,
+      "top_rerank": null,
+      "kept": 0
+    },
+    {
+      "setup": "hybrid",
+      "question": "which header has the webhook signature",
+      "audience": "customer",
+      "expected": "integrations.md",
+      "top": "integrations.md",
+      "top_similarity": 0.7743,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "hybrid",
+      "question": "do you support iDEAL",
+      "audience": "customer",
+      "expected": "online-payments.md",
+      "top": "online-payments.md",
+      "top_similarity": 0.5923,
+      "top_rerank": null,
+      "kept": 0
+    },
+    {
+      "setup": "hybrid",
+      "question": "where do numbers like TB-2026-0042 come from",
+      "audience": "customer",
+      "expected": "invoices.md",
+      "top": "troubleshooting.md",
+      "top_similarity": 0.6553,
+      "top_rerank": null,
+      "kept": 1
+    },
+    {
+      "setup": "hybrid",
+      "question": "SEPA",
+      "audience": "customer",
+      "expected": "plans-and-billing.md",
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.5897,
+      "top_rerank": null,
+      "kept": 0
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "how much is the plan for five people",
+      "audience": "customer",
+      "expected": "plans-and-billing.md",
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.7326,
+      "top_rerank": 0.304,
+      "kept": 2
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "is it cheaper if I pay for a whole year at once",
+      "audience": "customer",
+      "expected": "plans-and-billing.md",
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.7636,
+      "top_rerank": -5.221,
+      "kept": 1
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "what happens when my card is declined for the subscription",
+      "audience": "customer",
+      "expected": "plans-and-billing.md",
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.7313,
+      "top_rerank": -1.781,
+      "kept": 6
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "can I pay my subscription by direct debit",
+      "audience": "customer",
+      "expected": "plans-and-billing.md",
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.7487,
+      "top_rerank": 4.486,
+      "kept": 3
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "if I move to a smaller plan when does it start",
+      "audience": "customer",
+      "expected": "plans-and-billing.md",
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.7247,
+      "top_rerank": -9.466,
+      "kept": 0
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "I paid for a year and want my money back after a week",
+      "audience": "customer",
+      "expected": "refunds-and-cancellation.md",
+      "top": "refunds-and-cancellation.md",
+      "top_similarity": 0.7104,
+      "top_rerank": -6.965,
+      "kept": 2
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "how long until the refund shows on my bank statement",
+      "audience": "customer",
+      "expected": "refunds-and-cancellation.md",
+      "top": "refunds-and-cancellation.md",
+      "top_similarity": 0.8205,
+      "top_rerank": 3.345,
+      "kept": 9
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "you billed me two times this month",
+      "audience": "customer",
+      "expected": "refunds-and-cancellation.md",
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.6375,
+      "top_rerank": 1.589,
+      "kept": 3
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "what happens to my data after I stop my subscription",
+      "audience": "customer",
+      "expected": "refunds-and-cancellation.md",
+      "top": "refunds-and-cancellation.md",
+      "top_similarity": 0.8142,
+      "top_rerank": 4.569,
+      "kept": 5
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "my customer wants their money back, how do I do that",
+      "audience": "customer",
+      "expected": "refunds-and-cancellation.md",
+      "top": "refunds-and-cancellation.md",
+      "top_similarity": 0.6937,
+      "top_rerank": -4.77,
+      "kept": 4
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "I forgot my login password",
+      "audience": "customer",
+      "expected": "account-security.md",
+      "top": "account-security.md",
+      "top_similarity": 0.7169,
+      "top_rerank": 1.408,
+      "kept": 2
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "how do I turn on 2FA",
+      "audience": "customer",
+      "expected": "account-security.md",
+      "top": "account-security.md",
+      "top_similarity": 0.6757,
+      "top_rerank": -6.755,
+      "kept": 1
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "it says my account is locked after too many tries",
+      "audience": "customer",
+      "expected": "account-security.md",
+      "top": "account-security.md",
+      "top_similarity": 0.768,
+      "top_rerank": 4.818,
+      "kept": 2
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "I lost my phone with the authenticator app and the backup codes",
+      "audience": "customer",
+      "expected": "account-security.md",
+      "top": "account-security.md",
+      "top_similarity": 0.8108,
+      "top_rerank": 5.687,
+      "kept": 2
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "can I bill a client in US dollars",
+      "audience": "customer",
+      "expected": "invoices.md",
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.7181,
+      "top_rerank": -9.133,
+      "kept": 0
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "send an invoice automatically every month",
+      "audience": "customer",
+      "expected": "invoices.md",
+      "top": "invoices.md",
+      "top_similarity": 0.7918,
+      "top_rerank": 5.931,
+      "kept": 10
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "I made a mistake on an invoice I already sent, can I delete it",
+      "audience": "customer",
+      "expected": "invoices.md",
+      "top": "invoices.md",
+      "top_similarity": 0.7519,
+      "top_rerank": 2.97,
+      "kept": 10
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "remind clients automatically when payment is late",
+      "audience": "customer",
+      "expected": "invoices.md",
+      "top": "invoices.md",
+      "top_similarity": 0.7651,
+      "top_rerank": 4.202,
+      "kept": 5
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "change the invoice number prefix",
+      "audience": "customer",
+      "expected": "invoices.md",
+      "top": "invoices.md",
+      "top_similarity": 0.7902,
+      "top_rerank": 6.43,
+      "kept": 10
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "let clients pay by card from the invoice",
+      "audience": "customer",
+      "expected": "online-payments.md",
+      "top": "online-payments.md",
+      "top_similarity": 0.6514,
+      "top_rerank": 3.431,
+      "kept": 10
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "a client paid by bank transfer but the invoice is still open",
+      "audience": "customer",
+      "expected": "online-payments.md",
+      "top": "online-payments.md",
+      "top_similarity": 0.7155,
+      "top_rerank": 4.3,
+      "kept": 10
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "when does the money from card payments reach my bank",
+      "audience": "customer",
+      "expected": "online-payments.md",
+      "top": "online-payments.md",
+      "top_similarity": 0.7451,
+      "top_rerank": -1.859,
+      "kept": 5
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "do you take a cut of online payments",
+      "audience": "customer",
+      "expected": "online-payments.md",
+      "top": "online-payments.md",
+      "top_similarity": 0.7288,
+      "top_rerank": -1.231,
+      "kept": 4
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "sync invoices with QuickBooks",
+      "audience": "customer",
+      "expected": "integrations.md",
+      "top": "integrations.md",
+      "top_similarity": 0.763,
+      "top_rerank": 6.807,
+      "kept": 10
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "API rate limit",
+      "audience": "customer",
+      "expected": "integrations.md",
+      "top": "integrations.md",
+      "top_similarity": 0.6996,
+      "top_rerank": -4.956,
+      "kept": 1
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "how do I check that a webhook really came from you",
+      "audience": "customer",
+      "expected": "integrations.md",
+      "top": "integrations.md",
+      "top_similarity": 0.7333,
+      "top_rerank": 0.139,
+      "kept": 1
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "how many users can I add on Business and what do extra seats cost",
+      "audience": "customer",
+      "expected": "team-members.md",
+      "top": "team-members.md",
+      "top_similarity": 0.7303,
+      "top_rerank": 3.388,
+      "kept": 2
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "can a regular member see the reports",
+      "audience": "customer",
+      "expected": "team-members.md",
+      "top": "team-members.md",
+      "top_similarity": 0.6147,
+      "top_rerank": 1.389,
+      "kept": 1
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "make my colleague the owner of the account",
+      "audience": "customer",
+      "expected": "team-members.md",
+      "top": "team-members.md",
+      "top_similarity": 0.6955,
+      "top_rerank": -3.181,
+      "kept": 4
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "download all my invoices as PDF",
+      "audience": "customer",
+      "expected": "data-and-privacy.md",
+      "top": "invoices.md",
+      "top_similarity": 0.7114,
+      "top_rerank": 5.388,
+      "kept": 10
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "is my data stored in the EU",
+      "audience": "customer",
+      "expected": "data-and-privacy.md",
+      "top": "data-and-privacy.md",
+      "top_similarity": 0.7887,
+      "top_rerank": 7.272,
+      "kept": 1
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "where is the data processing agreement",
+      "audience": "customer",
+      "expected": "data-and-privacy.md",
+      "top": "data-and-privacy.md",
+      "top_similarity": 0.7661,
+      "top_rerank": 5.22,
+      "kept": 2
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "E-1042",
+      "audience": "customer",
+      "expected": "troubleshooting.md",
+      "top": "troubleshooting.md",
+      "top_similarity": 0.7175,
+      "top_rerank": 7.972,
+      "kept": 2
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "error E-2210 when saving",
+      "audience": "customer",
+      "expected": "troubleshooting.md",
+      "top": "troubleshooting.md",
+      "top_similarity": 0.7861,
+      "top_rerank": 7.592,
+      "kept": 2
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "my client says the invoice email never arrived",
+      "audience": "customer",
+      "expected": "troubleshooting.md",
+      "top": "troubleshooting.md",
+      "top_similarity": 0.7919,
+      "top_rerank": 3.496,
+      "kept": 10
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "special characters look wrong in the PDF",
+      "audience": "customer",
+      "expected": "troubleshooting.md",
+      "top": "troubleshooting.md",
+      "top_similarity": 0.7542,
+      "top_rerank": 2.335,
+      "kept": 1
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "can I try it before paying",
+      "audience": "customer",
+      "expected": "faq:Do you offer a free trial?",
+      "top": "invoices.md",
+      "top_similarity": 0.5953,
+      "top_rerank": -3.293,
+      "kept": 7
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "discount for charities",
+      "audience": "customer",
+      "expected": "faq:Do you have a discount for non-profits or students?",
+      "top": "faq:Do you have a discount for non-profits or students?",
+      "top_similarity": 0.7429,
+      "top_rerank": -2.285,
+      "kept": 1
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "is there an app for my phone",
+      "audience": "customer",
+      "expected": "faq:Is there a mobile app?",
+      "top": "faq:Is there a mobile app?",
+      "top_similarity": 0.6981,
+      "top_rerank": 2.152,
+      "kept": 2
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "can invoices be in German",
+      "audience": "customer",
+      "expected": "faq:Can I change the language of my invoices?",
+      "top": "faq:Can I change the language of my invoices?",
+      "top_similarity": 0.8961,
+      "top_rerank": 7.459,
+      "kept": 7
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "how much goodwill credit can I give a customer",
+      "audience": "staff",
+      "expected": "faq:When may agents give goodwill credit?",
+      "top": "faq:When may agents give goodwill credit?",
+      "top_similarity": 0.7745,
+      "top_rerank": 2.73,
+      "kept": 1
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "how much goodwill credit can I give a customer",
+      "audience": "customer",
+      "expected": null,
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.5658,
+      "top_rerank": -9.57,
+      "kept": 0
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "what is the weather in Paris tomorrow",
+      "audience": "customer",
+      "expected": null,
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.4094,
+      "top_rerank": -11.172,
+      "kept": 0
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "do you sell electric bikes",
+      "audience": "customer",
+      "expected": null,
+      "top": "refunds-and-cancellation.md",
+      "top_similarity": 0.5072,
+      "top_rerank": -11.273,
+      "kept": 0
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "how do I bake sourdough bread",
+      "audience": "customer",
+      "expected": null,
+      "top": "refunds-and-cancellation.md",
+      "top_similarity": 0.4237,
+      "top_rerank": -11.122,
+      "kept": 0
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "who won the football world cup",
+      "audience": "customer",
+      "expected": null,
+      "top": "refunds-and-cancellation.md",
+      "top_similarity": 0.4245,
+      "top_rerank": -10.933,
+      "kept": 0
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "which header has the webhook signature",
+      "audience": "customer",
+      "expected": "integrations.md",
+      "top": "integrations.md",
+      "top_similarity": 0.7743,
+      "top_rerank": 7.559,
+      "kept": 1
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "do you support iDEAL",
+      "audience": "customer",
+      "expected": "online-payments.md",
+      "top": "online-payments.md",
+      "top_similarity": 0.5923,
+      "top_rerank": -2.648,
+      "kept": 1
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "where do numbers like TB-2026-0042 come from",
+      "audience": "customer",
+      "expected": "invoices.md",
+      "top": "invoices.md",
+      "top_similarity": 0.6238,
+      "top_rerank": 1.143,
+      "kept": 1
+    },
+    {
+      "setup": "hybrid + rerank",
+      "question": "SEPA",
+      "audience": "customer",
+      "expected": "plans-and-billing.md",
+      "top": "plans-and-billing.md",
+      "top_similarity": 0.5897,
+      "top_rerank": 2.672,
+      "kept": 1
+    }
+  ]
+}

@@ -5,12 +5,24 @@
 --   supportai_owner  owns the schema and runs migrations
 --   supportai_app    used by the API and worker; not the owner, so row-level security applies
 -- and two databases: supportai_v2 (development) and supportai_v2_test (automated tests).
--- The passwords below are for local development only.
+-- Passwords come from SUPPORTAI_OWNER_PASSWORD and SUPPORTAI_APP_PASSWORD when set (production);
+-- otherwise the local development defaults below are used.
 
-SELECT 'CREATE ROLE supportai_owner LOGIN PASSWORD ''supportai_owner_local'''
+\getenv owner_pw SUPPORTAI_OWNER_PASSWORD
+\if :{?owner_pw}
+\else
+  \set owner_pw supportai_owner_local
+\endif
+\getenv app_pw SUPPORTAI_APP_PASSWORD
+\if :{?app_pw}
+\else
+  \set app_pw supportai_app_local
+\endif
+
+SELECT format('CREATE ROLE supportai_owner LOGIN PASSWORD %L', :'owner_pw')
 WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'supportai_owner')\gexec
 
-SELECT 'CREATE ROLE supportai_app LOGIN PASSWORD ''supportai_app_local'''
+SELECT format('CREATE ROLE supportai_app LOGIN PASSWORD %L', :'app_pw')
 WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'supportai_app')\gexec
 
 SELECT 'CREATE DATABASE supportai_v2 OWNER supportai_owner'

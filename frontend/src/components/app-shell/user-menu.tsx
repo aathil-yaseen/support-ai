@@ -24,13 +24,13 @@ export function UserMenu() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        render={<Button variant="ghost" className="h-9 gap-2 px-1.5" aria-label="Account menu" />}
-      >
-        <Avatar className="size-7">
+      <DropdownMenuTrigger render={<Button variant="ghost" className="h-9 gap-2 px-1.5" />}>
+        <Avatar className="size-7" aria-hidden>
           <AvatarFallback className="text-xs">{initials(me.user.name)}</AvatarFallback>
         </Avatar>
-        <span className="hidden max-w-32 truncate text-sm sm:inline">{me.user.name}</span>
+        {/* The button's name is its text: the person's name (screen-reader only on phones). */}
+        <span className="sr-only max-w-32 truncate text-sm sm:not-sr-only">{me.user.name}</span>
+        <span className="sr-only">, account menu</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuGroup>

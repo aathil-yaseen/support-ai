@@ -77,9 +77,10 @@ async def create_customer(
     customer = Customer(
         org_id=org_id, email=email, name=name or None, phone=phone or None, company=company or None
     )
-    db.add(customer)
     try:
+        # Added inside the savepoint, so a duplicate is removed from the session again.
         async with db.begin_nested():
+            db.add(customer)
             await db.flush()
     except IntegrityError as exc:
         raise conflict(

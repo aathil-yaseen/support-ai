@@ -65,6 +65,38 @@ class Settings(BaseSettings):
     file_storage_dir: str = "var/files"
     max_upload_mb: int = Field(default=15, ge=1, le=100)
 
+    # Knowledge base. Embeddings run locally with fastembed (ONNX on CPU); the model is
+    # downloaded from Hugging Face into embedding_cache_dir the first time it is used.
+    # "hashing" is a deterministic stand-in used only by the automated tests.
+    embedding_backend: Literal["fastembed", "hashing"] = "fastembed"
+    embedding_model: str = "BAAI/bge-small-en-v1.5"
+    embedding_cache_dir: str = "var/models"
+    knowledge_max_upload_mb: int = Field(default=20, ge=1, le=100)
+    # Search. Results below the minimum scores are dropped; the defaults come from the retrieval
+    # eval (backend/eval/RESULTS.md). Re-ranking with a cross-encoder is optional (off by
+    # default: it did not improve ranking on the eval and adds ~1 s per query on CPU); set
+    # RERANK_MODEL=Xenova/ms-marco-MiniLM-L-6-v2 to turn it on.
+    rerank_model: str = ""
+    search_min_similarity: float = Field(default=0.65, ge=0, le=1)
+    search_min_rerank_score: float = -9.0
+
+    # AI features (Anthropic Claude). Without an API key every AI feature reports "not
+    # configured" and everything else keeps working. Each feature's model can be changed.
+    anthropic_api_key: SecretStr | None = None
+    ai_model_triage: str = "claude-opus-5-5"
+    ai_model_summary: str = "claude-opus-5-5"
+    ai_model_draft: str = "claude-opus-5-5"
+    ai_model_chat: str = "claude-opus-5-5"
+    # Tokens one workspace may use per UTC day across all AI features (0 = no limit).
+    ai_daily_token_budget: int = Field(default=2_000_000, ge=0)
+    ai_timeout_seconds: float = Field(default=90, ge=5, le=600)
+    # Similar tickets: minimum cosine similarity between ticket embeddings.
+    similar_ticket_min_similarity: float = Field(default=0.75, ge=0, le=1)
+
+    @property
+    def ai_configured(self) -> bool:
+        return bool(self.anthropic_api_key and self.anthropic_api_key.get_secret_value())
+
     @property
     def is_production(self) -> bool:
         return self.app_env == "production"
@@ -93,6 +125,8 @@ class Settings(BaseSettings):
                 raise ValueError("COOKIE_SECURE cannot be false in production")
             if self.email_backend == "memory":
                 raise ValueError("EMAIL_BACKEND=memory is for tests only")
+        if self.embedding_backend == "hashing" and self.app_env != "test":
+            raise ValueError("EMBEDDING_BACKEND=hashing is for automated tests only")
         return self
 
 
