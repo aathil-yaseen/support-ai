@@ -30,7 +30,7 @@ jobs:
       PGPASSWORD: postgres
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2 # setup-uv publishes no major-only tag
         with:
           version: "0.13.17"
           enable-cache: true
@@ -95,7 +95,7 @@ jobs:
       PGPASSWORD: postgres
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2 # setup-uv publishes no major-only tag
         with:
           version: "0.13.17"
           enable-cache: true
